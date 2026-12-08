@@ -1,0 +1,7 @@
+backend/.local/
+backend/node_modules/
+backend/.env*
+miniprogram/fide.project.config.json
+miniprogram/project.private.config.json
+hosts/windows/bin/
+hosts/windows/obj/
