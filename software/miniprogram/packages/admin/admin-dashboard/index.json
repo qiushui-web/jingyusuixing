@@ -1,0 +1,5 @@
+{
+  "navigationBarTitleText": "景区运营中心",
+  "usingComponents": {"page-back": "/components/page-back/index"},
+  "enablePullDownRefresh": true
+}

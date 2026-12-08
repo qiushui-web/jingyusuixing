@@ -1,0 +1,64 @@
+<view class="container with-tabbar" style="{{themeStyle}}">
+  <view class="profile-hero card">
+    <view class="profile-top">
+      <image class="avatar" src="/assets/images/profile/visitor-default.jpg" mode="aspectFill" aria-label="游客默认头像"></image>
+      <view class="profile-main">
+        <view class="profile-name">{{currentRoleName}}</view>
+        <view class="profile-role">{{currentVillageName}}</view>
+      </view>
+    </view>
+    <view class="profile-route-summary"><view class="profile-route-label">当前路线</view><view class="profile-route-name">{{currentRouteName}}</view><view class="profile-status">{{currentGuideStatus}}</view></view>
+    <button class="action-btn-primary" bindtap="switchRoute">继续导览</button>
+  </view>
+
+  <view class="control-section">
+    <view class="entry-group-title">我的导览</view>
+    <view class="profile-entry-list">
+      <view class="compact-role-entry" bindtap="goRoleSelect"><view class="compact-role-icon">人</view><view class="compact-role-copy"><view class="compact-role-title">身份与游览方式</view><view class="compact-role-desc">当前：{{currentRoleName}}</view></view><view class="compact-role-arrow">›</view></view>
+      <view class="compact-role-entry" bindtap="openAppSettings"><view class="compact-role-icon">声</view><view class="compact-role-copy"><view class="compact-role-title">导览偏好</view><view class="compact-role-desc">{{currentVoiceName}} · {{speedLabel}} · {{autoPlayEnabled ? '自动播报' : '已静音'}}</view></view><view class="compact-role-arrow">›</view></view>
+      <view class="compact-role-entry" bindtap="toggleRecords"><view class="compact-role-icon">行</view><view class="compact-role-copy"><view class="compact-role-title">行程记录</view><view class="compact-role-desc">查看本机保存的导览足迹</view></view><view class="compact-role-arrow">{{showRecords ? '⌃' : '›'}}</view></view>
+    </view>
+  </view>
+
+  <view class="control-section admin-section">
+    <view class="entry-group-title">景区运营管理</view>
+    <view class="profile-entry-list">
+      <view class="compact-role-entry admin-entry" bindtap="openAdminDashboard"><view class="compact-role-icon admin-icon">管</view><view class="compact-role-copy"><view class="compact-role-title">景区运营中心</view><view class="compact-role-desc">查看运营概况与内容维护</view></view><view class="compact-role-arrow">›</view></view>
+    </view>
+  </view>
+
+  <view class="control-section" wx:if="{{showRecords}}">
+    <view class="section-header">
+      <view class="section-icon">📊</view>
+      <view class="section-info">
+        <view class="section-title">我的记录</view>
+        <view class="section-desc">本机导览历史</view>
+      </view>
+    </view>
+    <view class="stats-grid ak-auto-in">
+      <view class="stat-card">
+        <view class="stat-value">{{guideHistoryCount}}</view>
+        <view class="stat-label">已到点位</view>
+      </view>
+    </view>
+    <view class="record-shortcuts">
+      <view class="record-shortcut" bindtap="openMemory"><view class="record-shortcut-title">景点与服务</view><view class="record-shortcut-desc">查看景点、餐饮、住宿和便民服务</view></view>
+      <view class="record-shortcut" bindtap="openBookings"><view class="record-shortcut-title">我的预订</view><view class="record-shortcut-desc">集中查看吃住服务记录</view></view>
+    </view>
+    <view class="history-list" wx:if="{{guideHistory.length}}">
+      <view class="history-item" wx:for="{{guideHistory}}" wx:key="spotId">
+        <view class="history-dot"></view>
+        <view class="history-content">
+          <view class="history-name">{{item.spotName}}</view>
+          <view class="history-time">{{item.timestamp}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="history-empty" wx:else>
+      <view class="empty-icon">🧭</view>
+      <view class="empty-title">还没有导览记录</view>
+      <view class="empty-desc">完成一次导览后，你的足迹将出现在这里</view>
+    </view>
+  </view>
+</view>
+<ai-float scene="default" />

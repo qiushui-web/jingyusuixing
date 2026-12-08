@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "长辈一键听讲",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/index",
+    "ai-float": "/components/ai-float/index",
+    "page-back": "/components/page-back/index"
+  }
+}

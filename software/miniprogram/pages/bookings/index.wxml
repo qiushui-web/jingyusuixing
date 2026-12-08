@@ -1,0 +1,10 @@
+<view class="booking-page">
+  <page-back />
+  <view class="booking-head"><view class="booking-title">我的预订</view><view class="booking-desc">这里保存酒店、餐馆等预订意向；实际库存和付款以第三方平台或商家确认为准。</view></view>
+  <view class="booking-sync-banner" wx:if="{{cloudUnavailable || localItems.length}}"><view class="booking-sync-copy">{{cloudUnavailable ? '云端记录暂不可用，本机待同步意向仍保存在此设备。' : '本机有 ' + localItems.length + ' 条待同步意向。'}}</view><button loading="{{syncing}}" disabled="{{syncing || !localItems.length || !cloudAvailable}}" bindtap="syncPendingBookings">{{syncing ? '正在同步' : cloudAvailable ? '重试同步' : '云端未连接'}}</button></view>
+  <view class="booking-empty" wx:if="{{loading}}"><view class="empty-icon">···</view><view class="empty-title">正在同步预订意向</view><view class="empty-desc">请稍候，正在读取云端记录。</view></view>
+  <view class="booking-empty" wx:elif="{{loadError}}"><view class="empty-icon">!</view><view class="empty-title">云端记录暂时无法读取</view><view class="empty-desc">请检查网络后重试。本机待同步的意向仍会保留在此设备。</view><button bindtap="loadBookings">重新加载</button></view>
+  <view class="booking-list" wx:elif="{{items.length}}"><view class="booking-card" wx:for="{{items}}" wx:key="_id"><view class="booking-top"><view class="booking-name">{{item.itemName || '地点服务'}}</view><view class="booking-status {{item.localOnly ? 'booking-status-local' : ''}}">{{item.statusText}}</view></view><view class="booking-meta">{{item.itemType === 'hotel' ? '酒店住宿' : item.itemType === 'food' ? '餐馆美食' : '游客服务'}} · {{item.dateText}}</view><view class="booking-note" wx:if="{{item.note}}">{{item.note}}</view><view class="booking-actions"><view class="booking-remove" data-id="{{item._id}}" data-local="{{item.localOnly}}" catchtap="removeBooking">移除记录</view></view></view></view>
+  <view class="booking-empty" wx:else><view class="empty-icon">订</view><view class="empty-title">还没有预订意向</view><view class="empty-desc">在酒店或餐馆详情页点击“预订意向”即可保存，实际库存和付款仍由商家确认。</view><button bindtap="goDiscover">去发现酒店美食</button><button class="booking-secondary" bindtap="askXiaojing">问小景推荐</button></view>
+</view>
+<ai-float scene="default" />

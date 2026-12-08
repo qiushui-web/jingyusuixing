@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "triggers": [
+    {
+      "name": "discoverDataRefresh",
+      "type": "timer",
+      "config": "0 0 4 * * * *"
+    }
+  ]
+}

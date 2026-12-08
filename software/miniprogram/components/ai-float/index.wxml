@@ -1,0 +1,11 @@
+<movable-area class="ai-float-area">
+  <movable-view class="ai-float-view ai-float-view-{{scene}}" style="width: {{viewWidth}}rpx; height: {{viewHeight}}rpx;" direction="all" x="{{x}}" y="{{y}}" inertia="true" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd" bindchange="onMove">
+    <view class="ai-float-hitbox ai-float-hitbox-{{scene}} skin-{{digitalHumanSkin}} status-{{digitalHumanStatus}} {{motionEnabled ? '' : 'motion-paused'}}" style="width: {{viewWidth}}rpx; height: {{viewHeight}}rpx;">
+      <view class="ai-cultural-aura"></view>
+      <image class="ai-robot ai-robot-{{scene}}" style="width: {{viewWidth}}rpx; height: {{viewHeight}}rpx;" src="{{robotImage}}" mode="aspectFit" bindtap="openAssistant" binderror="onRobotError"></image>
+      <view class="ai-mouth mouth-frame-{{mouthFrame}}" wx:if="{{lipSyncEnabled}}"></view>
+      <view class="ai-status-chip" bindtap="openAssistant"><view class="ai-status-dot"></view>{{digitalHumanStatusTitle}}</view>
+      <view class="ai-sound-btn {{globallyMuted ? 'ai-sound-btn-muted' : ''}}" catchtap="toggleGlobalMute">{{globallyMuted ? '🔕' : '🔊'}}</view>
+    </view>
+  </movable-view>
+</movable-area>

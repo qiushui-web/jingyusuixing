@@ -1,0 +1,93 @@
+.ai-float-area {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.ai-float-view {
+  pointer-events: auto;
+}
+
+.ai-float-hitbox {
+  position: relative;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  animation: robotFloat 5.8s ease-in-out infinite;
+  /* 四个页面共用透明抠图容器，场景只改变动作，不改变视觉尺寸。 */
+}
+.ai-cultural-aura { position: absolute; left: 19%; right: 19%; bottom: 14rpx; height: 14rpx; border-radius: 50%; background: rgba(20,93,132,.10); filter: blur(8rpx); transform: none; }
+.skin-lingshan .ai-cultural-aura { background: rgba(184,137,48,.14); }
+.ai-status-chip { position: absolute; top: 5rpx; left: 50%; z-index: 5; display: flex; align-items: center; gap: 7rpx; padding: 7rpx 12rpx; border-radius: 999rpx; background: rgba(8,71,113,.88); color: #fff; font-size: 17rpx; white-space: nowrap; transform: translateX(-50%); box-shadow: 0 5rpx 14rpx rgba(8,71,113,.18); }
+.ai-status-dot { width: 9rpx; height: 9rpx; border-radius: 50%; background: #7fd2ff; }
+.status-listening .ai-status-dot { background: #ffd05f; }.status-thinking .ai-status-dot { animation: statusBlink .75s ease-in-out infinite; }.status-speaking .ai-status-dot { background: #7ef0a7; animation: statusPulse .6s ease-in-out infinite; }.status-guide .ai-status-dot { background: #ffad75; }
+.ai-mouth { position: absolute; left: 50%; top: 41%; z-index: 5; width: 14rpx; height: 3rpx; border-radius: 50%; background: #59434a; opacity: 0; transform: translate(-50%,-50%); transition: width .08s,height .08s; }
+.status-speaking .ai-mouth { opacity: .88; }.mouth-frame-0 { width: 12rpx; height: 2rpx; }.mouth-frame-1 { width: 12rpx; height: 5rpx; }.mouth-frame-2 { width: 14rpx; height: 8rpx; }.mouth-frame-3 { width: 15rpx; height: 11rpx; }.mouth-frame-4 { width: 11rpx; height: 13rpx; }
+.motion-paused { animation: none; }.motion-paused .ai-robot { animation: none; }
+
+.ai-robot {
+  position: relative;
+  z-index: 2;
+  display: block;
+  filter: drop-shadow(0 8rpx 12rpx rgba(22, 104, 166, 0.16));
+  transform-origin: 50% 92%;
+  /* 保持原始呼吸动画，避免叠加旋转。 */
+}
+
+.ai-robot-home {
+  filter: drop-shadow(0 8rpx 12rpx rgba(22, 104, 166, 0.16));
+}
+
+.ai-robot-guide {
+  filter: drop-shadow(0 8rpx 12rpx rgba(22, 104, 166, 0.16));
+}
+
+.ai-sound-btn {
+  position: absolute;
+  right: 8rpx;
+  bottom: 8rpx;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58rpx;
+  height: 58rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: #1686d9;
+  box-shadow: 0 6rpx 16rpx rgba(22, 134, 217, 0.26);
+  font-size: 27rpx;
+}
+
+.ai-sound-btn-muted {
+  background: #718899;
+}
+.ai-float-view-home .ai-status-chip,
+.ai-float-view-guide .ai-status-chip { font-size: 15rpx; padding: 5rpx 9rpx; }
+.ai-float-view-home .ai-sound-btn,
+.ai-float-view-guide .ai-sound-btn { width: 50rpx; height: 50rpx; right: 4rpx; bottom: 4rpx; font-size: 23rpx; }
+
+@keyframes robotFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3rpx, 0) scale(1.006);
+  }
+}
+
+@keyframes robotWiggle {
+  0%, 100% {
+    transform: rotate(-1.4deg) scale(1);
+  }
+  50% {
+    transform: rotate(1.6deg) scale(1.026);
+  }
+}
+@keyframes statusBlink { 50% { opacity: .35; } }
+@keyframes statusPulse { 50% { transform: scale(1.5); } }

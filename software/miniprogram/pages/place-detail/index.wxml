@@ -1,0 +1,63 @@
+<view class="container place-detail-page" wx:if="{{place}}">
+  <page-nav trail="发现 / 地点详情" title="{{place.name}}" desc="查看地址与实用信息。营业情况以商家当天信息为准。"></page-nav>
+
+  <view class="place-hero card">
+    <image class="place-cover" wx:if="{{place.hasRealImage}}" src="{{place.image}}" mode="aspectFill" binderror="onImageError"></image>
+    <view class="place-cover place-cover-empty" wx:else><view>暂无公开图片</view><text>可通过地图导航查看商家最新照片</text></view>
+    <view class="place-hero-body">
+      <view class="place-badges"><text>{{place.categoryLabel}}</text></view>
+      <view class="place-title">{{place.name}}</view>
+      <view class="place-score-row"><text class="place-score">★ {{place.ratingText}} · {{place.reviewCount}}条评价</text><text wx:if="{{place.cost}}">参考人均 ¥{{place.cost}}</text></view>
+      <view class="place-summary">{{place.summary}}</view>
+    </view>
+  </view>
+
+  <view class="place-actions card {{place.canBook ? 'place-actions-four' : ''}}">
+    <view class="place-action primary" bindtap="openGuideMap"><text class="action-icon">⌖</text><text>加入当前导览</text></view>
+    <view class="place-action" bindtap="callPhone"><text class="action-icon">☎</text><text>{{place.phone ? '联系商家' : '暂无电话'}}</text></view>
+    <view class="place-action" bindtap="askXiaojing"><text class="action-icon">✦</text><text>问小景</text></view>
+    <view class="place-action booking" wx:if="{{place.canBook}}" bindtap="saveBookingDraft"><text class="action-icon">订</text><text>{{savingBooking ? '保存中' : '预订意向'}}</text></view>
+  </view>
+
+  <view class="similar-link card" bindtap="openSimilarPlaces"><text>返回发现，查看更多{{place.categoryLabel}}</text><text>›</text></view>
+
+  <view class="card detail-section">
+    <view class="section-title">实用信息</view>
+    <view class="info-row"><text class="info-label">地址</text><text class="info-value">{{place.address}}</text></view>
+    <view class="info-row"><text class="info-label">电话</text><text class="info-value phone-value" bindtap="callPhone">{{place.phone || '暂无可靠的公开客服电话'}}</text></view>
+    <view class="info-row"><text class="info-label">营业</text><text class="info-value">{{place.hours}}</text></view>
+    <view class="notice-box">{{place.dynamicNotice}}</view>
+  </view>
+
+  <view class="card detail-section" wx:if="{{place.features.length || place.bestFor.length}}">
+    <view class="section-title">推荐参考</view>
+    <view class="tag-group"><text class="detail-tag" wx:for="{{place.features}}" wx:key="*this">{{item}}</text></view>
+    <view class="best-for" wx:if="{{place.bestFor.length}}"><text class="best-label">更适合：</text>{{place.bestForText}}</view>
+  </view>
+
+  <view class="card detail-section recommendation-explain" wx:if="{{place.recommendationReason}}">
+    <view class="section-title">推荐理由</view>
+    <view class="best-for">{{place.recommendationReason}}</view>
+  </view>
+
+  <view class="card detail-section" wx:if="{{place.latitude && place.longitude}}">
+    <view class="section-heading"><view class="section-title">位置地图</view><view class="system-map-link" bindtap="openNavigation">使用系统地图 ›</view></view>
+    <map wx:if="{{nativeMap}}" class="place-map" latitude="{{place.latitude}}" longitude="{{place.longitude}}" scale="16" min-scale="14" max-scale="17" markers="{{placeMarkers}}" enable-zoom="true" enable-scroll="true" enable-poi="{{false}}" enable-building="{{false}}"></map>
+    <guide-schematic wx:else class="place-map" markers="{{placeMarkers}}" />
+  </view>
+
+  <view class="card detail-section">
+    <view class="section-heading"><view class="section-title">游客评价</view><view class="review-summary">{{visitorReviewCount ? visitorRatingText + ' 分 · ' + visitorReviewCount + ' 条' : '欢迎留下第一条评价'}}</view></view>
+    <view class="review-editor">
+      <view class="review-stars"><text class="review-star {{reviewRating >= item ? 'active' : ''}}" wx:for="{{ratingOptions}}" wx:key="*this" data-rating="{{item}}" bindtap="chooseReviewRating">★</text></view>
+      <textarea class="review-input" maxlength="300" placeholder="说说环境、服务或游览体验" value="{{reviewText}}" bindinput="onReviewInput"></textarea>
+      <button class="review-submit" loading="{{submittingReview}}" bindtap="submitReview">发布评价</button>
+    </view>
+    <view class="review-closed-loop" wx:if="{{reviewSubmitted}}" bindtap="openOperations"><view><view class="review-loop-title">评价已发布</view><view class="review-loop-desc">可前往景区运营中心查看最新反馈</view></view><text>查看 ›</text></view>
+    <view class="review-pending" wx:for="{{reviews}}" wx:if="{{item.status === 'pending'}}" wx:key="_id">已保存到本机，联网后自动提交</view>
+    <view class="review-item" wx:for="{{reviews}}" wx:key="_id"><view class="review-head"><text>游客评价</text><text class="review-rating">★ {{item.rating}}</text></view><view class="review-date">{{item.dateText}}</view><view class="review-text">{{item.content}}</view></view>
+    <view class="review-empty" wx:if="{{!reviews.length}}">还没有游客评价，欢迎说说你的体验。</view>
+  </view>
+
+</view>
+<ai-float scene="default" />

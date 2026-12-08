@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "路线地图",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/index",
+    "ai-float": "/components/ai-float/index",
+    "route-atlas": "/components/route-atlas/index"
+  }
+}

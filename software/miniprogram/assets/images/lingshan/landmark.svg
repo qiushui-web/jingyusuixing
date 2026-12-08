@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <rect width="960" height="600" fill="#edf8fd"/><circle cx="480" cy="265" r="210" fill="#dceffc"/><path d="M0 505C195 420 320 500 488 458s297-20 472 48v94H0Z" fill="#8dd3de"/>
+  <g fill="#1686d9"><circle cx="480" cy="145" r="54"/><rect x="462" y="194" width="36" height="210" rx="18"/><path d="M361 282Q480 180 599 282L558 423H402Z"/><path d="M402 264L318 354 347 379 430 310Z"/><path d="M558 264L648 340 624 370 530 307Z"/></g><path d="M350 430h260l36 32H314z" fill="#0d5f98"/><path d="M290 468h380l42 38H248z" fill="#1267a5"/>
+  <text x="48" y="72" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="30" font-weight="700" fill="#173f5d">核心地标资料示意</text><text x="48" y="110" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="20" fill="#5f7b8d">正式上线前替换为获得授权的景区实景素材</text>
+</svg>

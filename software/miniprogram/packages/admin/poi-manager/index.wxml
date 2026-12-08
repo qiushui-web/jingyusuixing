@@ -1,0 +1,29 @@
+<view class="page">
+  <page-nav trail="管理 / 地点数据" title="{{villageName}}地点采集" desc="查看和维护当前景区周边的景点、住宿、餐饮与便民服务。"></page-nav>
+  <view class="panel status">{{statusText}}</view>
+  <view class="panel collector-panel">
+    <view class="collector-head"><view><view class="collector-title">周边地点更新</view><view class="collector-desc">按类别同步周边地点，审核后更新到发现页。</view></view><view class="collector-badge {{collectorReady ? 'collector-badge-on' : ''}}">{{collectorReady ? '已连接' : '可浏览'}}</view></view>
+    <view class="collector-stats"><view><text class="collector-value">{{collectorStats.activeCount}}</text><text class="collector-label">有效地点</text></view><view><text class="collector-value collector-stale">{{collectorStats.staleCount}}</text><text class="collector-label">待复核</text></view><view><text class="collector-value">{{collectorSources.length}}</text><text class="collector-label">采集规则</text></view></view>
+    <view class="collector-actions" wx:if="{{collectorCanManage}}"><button class="collector-btn secondary" loading="{{collectorLoading}}" bindtap="bootstrapCollector">准备规则</button><button class="collector-btn" loading="{{collectorLoading}}" bindtap="runCollector">立即同步</button></view>
+    <view class="collector-note" wx:if="{{!collectorCanManage}}">当前账号可以查看地点信息；批量同步、审核和导入由管理员负责。</view>
+    <view class="collector-job" wx:if="{{collectorJobs.length}}">最近任务：{{collectorJobs[0].status === 'completed' ? '已完成' : collectorJobs[0].status === 'running' ? '进行中' : '需检查'}} · {{collectorJobs[0].fetched || 0}} 条候选</view>
+  </view>
+  <view class="preset-row">
+    <view class="preset {{activePreset === item.id ? 'active' : ''}}" wx:for="{{presets}}" wx:key="id" data-id="{{item.id}}" bindtap="choosePreset">{{item.label}}</view>
+  </view>
+  <view class="search-row">
+    <input class="search-input" value="{{keyword}}" bindinput="onKeywordInput" placeholder="搜索周边地点" />
+    <button class="search-btn" loading="{{loading}}" bindtap="search">查询</button>
+  </view>
+  <map wx:if="{{nativeMap}}" class="poi-map" latitude="{{center.latitude}}" longitude="{{center.longitude}}" scale="{{mapScale}}" min-scale="13" max-scale="17" markers="{{markers}}" show-location="true" enable-zoom="true" enable-scroll="true" enable-poi="{{false}}" enable-building="{{false}}"></map>
+    <guide-schematic wx:else class="poi-map" markers="{{markers}}" />
+  <view class="panel result-panel">
+    <view class="result-head"><text>候选地点</text><text>已选 {{selectedCount}}</text></view>
+    <view class="poi-item {{selected[item.externalId] ? 'selected' : ''}}" wx:for="{{items}}" wx:key="externalId" data-id="{{item.externalId}}" bindtap="toggleItem">
+      <view class="check">{{selected[item.externalId] ? '✓' : ''}}</view>
+      <view class="poi-body"><view class="poi-name">{{item.name}}</view><view class="poi-meta">{{item.distance}} · {{item.address || item.type}}</view><view class="poi-extra" wx:if="{{item.rating}}">高德评分 {{item.rating}}{{item.cost ? ' · 人均¥' + item.cost : ''}}</view></view>
+    </view>
+    <view class="empty" wx:if="{{!loading && !items.length}}">暂无地点，请调整关键词或检查高德配置</view>
+  </view>
+  <button class="import-btn" wx:if="{{collectorCanManage}}" loading="{{importing}}" disabled="{{!selectedCount || importing}}" bindtap="importSelected">审核并导入 {{selectedCount}} 个地点</button>
+</view>

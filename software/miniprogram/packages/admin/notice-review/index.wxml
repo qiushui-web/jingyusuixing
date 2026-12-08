@@ -1,0 +1,35 @@
+<view class="notice-page">
+  <page-back />
+  <view class="heading">公告审核</view>
+  <view class="intro">录入公告文字，核对来源与有效时间，批准后供发现、问答和导览使用。</view>
+  <view class="panel switch-row"><view><view class="title">在当前设备展示公告</view><view class="hint">仅调整当前设备的公告展示；公告录入与审核仍需服务已启用。</view></view><switch checked="{{enabled}}" bindchange="toggleExperiment" /></view>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view class="panel feature-off" wx:if="{{error === '公告服务尚未启用'}}"><view class="title">公告服务暂未开启</view><view class="hint">请联系管理员启用服务后，再录入和审核公告。</view></view>
+  <button bindtap="loadNotices" loading="{{loading}}" disabled="{{busy || loading}}">刷新记录</button>
+  <view class="panel" wx:if="{{pending}}"><view>上一操作尚待确认，请在本页重试。离开前请核对记录，避免重复录入。</view><button bindtap="retryPending" disabled="{{busy || !loaded}}">重试同一操作</button></view>
+  <view class="panel" wx:if="{{loaded}}">
+    <view class="title">录入公告</view>
+    <label>来源编号<input value="{{form.sourceId}}" data-field="sourceId" bindinput="onFormInput" placeholder="稳定且唯一的来源编号" /></label>
+    <label>地点<picker range="{{entities}}" range-key="name" value="{{entityIndex}}" bindchange="selectEntity"><view class="picker">{{entities[entityIndex].name}} ›</view></picker></label>
+    <radio-group bindchange="selectState"><label><radio value="closed" checked="{{form.value === 'closed'}}" />临时关闭</label><label><radio value="open" checked="{{form.value === 'open'}}" />开放</label></radio-group>
+    <label>公告标题<input value="{{form.sourceTitle}}" data-field="sourceTitle" bindinput="onFormInput" /></label>
+    <label>公开来源链接<input value="{{form.sourceUrl}}" data-field="sourceUrl" bindinput="onFormInput" placeholder="https://…" /></label>
+    <label>公告原文<textarea value="{{form.evidenceText}}" data-field="evidenceText" bindinput="onFormInput" maxlength="4000" /></label>
+    <view class="hint">时间格式示例：2026-10-15T09:00:00+08:00。结束时刻不包含在有效期内。</view>
+    <label>发布时间（未知可留空）<input value="{{form.publishedAt}}" data-field="publishedAt" bindinput="onFormInput" /></label>
+    <label>生效时间<input value="{{form.validFrom}}" data-field="validFrom" bindinput="onFormInput" /></label>
+    <label>结束时间<input value="{{form.validTo}}" data-field="validTo" bindinput="onFormInput" placeholder="未知可留空并确认下方选项" /></label>
+    <view class="switch-row"><view>明确确认结束时间未知，需后续跟进</view><switch checked="{{form.openEndedConfirmed}}" bindchange="confirmOpenEnd" /></view>
+    <button type="primary" bindtap="submitNotice" loading="{{busy}}" disabled="{{busy || pending}}">提交待审核</button>
+  </view>
+  <view class="panel" wx:for="{{items}}" wx:key="factId">
+    <view class="title">{{item.sourceTitle || item.sourceId}} · {{item.stateLabel}}</view>
+    <view>{{item.entityId}} · {{item.value === 'closed' ? '临时关闭' : '开放'}}</view>
+    <view class="evidence">{{item.evidenceText}}</view>
+    <view class="hint">{{item.validFrom}} 至 {{item.validTo || '结束时间未知'}}</view>
+    <view class="hint">来源：{{item.sourceUrl || '链接未提供'}}</view>
+    <view class="actions" wx:if="{{item.reviewState === 'pending'}}"><button data-id="{{item.factId}}" data-decision="approved" bindtap="reviewNotice" disabled="{{busy || pending || !loaded}}">批准</button><button data-id="{{item.factId}}" data-decision="rejected" bindtap="reviewNotice" disabled="{{busy || pending || !loaded}}">驳回</button></view>
+    <button wx:if="{{item.reviewState === 'approved'}}" data-id="{{item.factId}}" bindtap="revokeNotice" disabled="{{busy || pending || !loaded}}">撤销</button>
+  </view>
+  <view class="hint" wx:if="{{loaded && !items.length}}">暂无公告记录</view>
+</view>

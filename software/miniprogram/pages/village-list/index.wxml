@@ -1,0 +1,62 @@
+<view class="container sub-page">
+  <page-nav trail="首页 / 目的地" title="选择目的地" desc="当前已开放无锡灵山圣境，更多目的地将陆续接入。"></page-nav>
+
+  <view class="gateway-hero" wx:if="{{village}}">
+    <image class="gateway-cover" src="{{village.coverImage}}" mode="aspectFill"></image>
+    <view class="gateway-mask"></view>
+    <view class="gateway-hero-body">
+      <view class="gateway-brief">{{village.brief}}</view>
+      <view class="gateway-name">{{village.name}}</view>
+      <view class="gateway-theme">{{village.theme}}</view>
+    </view>
+  </view>
+
+  <view class="gateway-info card" wx:if="{{village}}">
+    <view class="section-title">景区简介</view>
+    <view class="gateway-summary">{{village.summary}}</view>
+    <view class="gateway-stats">
+      <view class="gateway-stat">
+        <view class="stat-num">{{village.spotCount}}</view>
+        <view class="stat-text">个点位</view>
+      </view>
+      <view class="gateway-stat">
+        <view class="stat-num">{{routeCount}}</view>
+        <view class="stat-text">条路线</view>
+      </view>
+      <view class="gateway-stat">
+        <view class="stat-num">{{village.status}}</view>
+        <view class="stat-text">状态</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="gateway-highlights card" wx:if="{{village.highlights.length}}">
+    <view class="section-title">不可错过</view>
+    <view class="highlight-chips">
+      <text class="highlight-chip" wx:for="{{village.highlights}}" wx:key="*this">{{item}}</text>
+    </view>
+  </view>
+
+  <scroll-view class="gateway-photos" scroll-x="true" show-scrollbar="false" enhanced="true" wx:if="{{villagePhotos.length}}">
+    <image class="gateway-photo" src="{{item}}" mode="aspectFill" wx:for="{{villagePhotos}}" wx:key="*this" data-src="{{item}}" bindtap="previewPhoto"></image>
+  </scroll-view>
+
+  <view class="gateway-cta" wx:if="{{village}}">
+    <button class="cta-btn" data-id="{{village.id}}" bindtap="enterVillage">开始探索 {{village.name}}</button>
+    <view class="cta-hint">进入后将自动匹配你的身份和路线</view>
+  </view>
+
+  <view class="gateway-more card" wx:if="{{otherVillages.length}}">
+    <view class="section-title">更多景区</view>
+    <view class="other-village-list" wx:if="{{otherVillages.length}}">
+      <view class="other-village-card {{item.isReserved ? 'other-village-reserved' : ''}}" wx:for="{{otherVillages}}" wx:key="id" data-id="{{item.id}}" bindtap="enterVillage">
+        <view class="other-village-name">{{item.name}}</view>
+        <view class="other-village-badge" wx:if="{{item.isReserved}}">扩展预留</view>
+        <view class="other-village-badge" wx:else>{{item.status}}</view>
+        <view class="other-village-status" wx:if="{{item.isReserved}}">内容筹备中，敬请期待</view>
+      </view>
+    </view>
+    <view class="more-desc" wx:else>后续会陆续接入更多景区，每个景区都有独特的路线、点位和讲解内容。</view>
+  </view>
+</view>
+<ai-float />

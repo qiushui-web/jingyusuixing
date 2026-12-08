@@ -1,0 +1,58 @@
+<view class="knowledge-page">
+  <page-back />
+  <view class="knowledge-hero">
+    <view><view class="knowledge-kicker">景区资料</view><view class="knowledge-title">知识文档</view><view class="knowledge-desc">景区资料统一整理、更新与检索。</view></view>
+    <view class="hero-side"><view class="knowledge-total">{{documents.length}}<text>份</text></view><view class="access-tag">{{accessText}}</view></view>
+  </view>
+
+  <view class="knowledge-status"><view class="status-dot {{cloudCount ? 'status-online' : ''}}"></view><view>{{cloudStatus}}</view></view>
+
+  <view class="upload-card" wx:if="{{isAdmin}}">
+    <view class="upload-head"><view><view class="upload-title">添加景区资料</view><view class="upload-desc">支持 Markdown、TXT、PDF 和 DOCX，原文件保存在项目资料库。</view></view><button loading="{{processing}}" bindtap="chooseKnowledgeFile">选择文档</button></view>
+    <view class="pipeline" wx:if="{{pipelineTitle}}">
+      <view class="pipeline-top"><view><view class="pipeline-name">{{pipelineTitle}}</view><view class="pipeline-message">{{pipelineMessage}}</view></view><view class="pipeline-percent">{{uploadProgress}}%</view></view>
+      <view class="pipeline-track"><view style="width: {{uploadProgress}}%;"></view></view>
+      <view class="pipeline-steps"><view class="pipeline-step step-{{item.state}}" wx:for="{{pipelineSteps}}" wx:key="key"><view class="step-dot"></view><text>{{item.label}}</text></view></view>
+      <view class="pipeline-error" wx:if="{{pipelineError}}"><text>{{pipelineError}}</text><view wx:if="{{activeDocumentId && !processing}}" bindtap="retryActiveJob">继续处理</view></view>
+    </view>
+  </view>
+
+  <view class="read-only-card" wx:elif="{{!checkingAccess}}">当前页面可查看知识来源与索引状态，文档维护仅对管理员开放。</view>
+
+  <view class="knowledge-summary"><view><text>{{builtinCount}}</text>内置资料</view><view><text>{{cloudCount}}</text>云端文档</view><view><text>{{readyCount}}</text>可检索</view></view>
+
+  <view class="wiki-section">
+    <view class="wiki-section-head"><view><view class="qa-title">知识专题</view><view class="qa-desc">专题内容保留原始资料引用，审核后对游客开放。</view></view><button wx:if="{{isAdmin && selectedDocument.activeVersion && !hasWikiPage}}" bindtap="buildWikiDraft">生成草稿</button></view>
+    <view class="wiki-list-row" wx:for="{{wikiPages}}" wx:key="_id" data-id="{{item._id}}" bindtap="openWikiPage"><view><view class="document-title">{{item.title}}</view><view class="document-meta">{{item.status === 'published' ? '已发布' : item.status === 'draft' ? '待审核' : '历史版本'}} · {{item.evidenceCount}} 条出处</view></view><view class="document-state">查看</view></view>
+    <view class="wiki-preview" wx:if="{{selectedWikiPage}}"><view class="wiki-preview-head"><view class="document-title">{{selectedWikiPage.title}}</view><view bindtap="closeWikiPage">关闭</view></view><scroll-view class="wiki-preview-content" scroll-y="true"><text selectable="true">{{selectedWikiPage.content}}</text></scroll-view><view class="wiki-review-actions" wx:if="{{isAdmin && selectedWikiPage.status === 'draft'}}"><button data-decision="approved" bindtap="reviewWikiPage">审核并发布</button><button data-decision="rejected" bindtap="reviewWikiPage">退回</button></view></view>
+  </view>
+
+  <view class="qa-card">
+    <view class="qa-copy"><view class="qa-title">问答质量复测</view><view class="qa-desc">记录当前标准题集的通过率，便于对照知识版本。</view></view>
+    <view class="qa-action" bindtap="runQaEvaluation">{{qaRunning ? '复测中…' : '开始复测'}}</view>
+    <view class="qa-result" wx:if="{{qaLatest}}"><text>{{qaLatest.passed}}/{{qaLatest.total}} 题通过</text><text>{{qaLatest.accuracy}}%</text></view>
+  </view>
+
+  <view class="search-card"><input value="{{keyword}}" placeholder="搜索点位、路线、服务或文档" bindinput="onKeywordInput" /><view wx:if="{{keyword}}" bindtap="clearKeyword">清除</view></view>
+
+  <view class="document-layout">
+    <scroll-view class="document-list" scroll-y="true">
+      <view class="document-card {{selectedDocument._id === item._id ? 'document-card-active' : ''}}" wx:for="{{visibleDocuments}}" wx:key="_id" data-id="{{item._id}}" bindtap="selectDocument">
+        <view class="document-icon">{{item.builtin ? '内' : '云'}}</view>
+        <view class="document-main"><view class="document-title">{{item.title}}</view><view class="document-summary">{{item.summary}}</view><view class="document-meta">{{item.category}} · v{{item.version || '1.0'}} · {{item.updatedAtText}}</view><view class="document-meta" wx:if="{{!item.builtin}}">{{item.visibilityText}} · {{item.verificationText}} · {{item.validUntilText}}</view></view>
+        <view class="document-actions"><view class="document-state {{item.searchable ? 'document-ready' : ''}}">{{item.statusText}}</view><view class="continue-action" wx:if="{{isAdmin && item.canContinue}}" data-id="{{item._id}}" data-title="{{item.title}}" data-progress="{{item.progress}}" data-start="{{item.needsStart}}" catchtap="continueDocument">继续</view></view>
+      </view>
+      <view class="empty-card" wx:if="{{!visibleDocuments.length}}">没有匹配的知识文档</view>
+    </scroll-view>
+
+    <view class="document-detail" wx:if="{{selectedDocument}}">
+      <view class="detail-top"><view><view class="detail-category">{{selectedDocument.category}}</view><view class="detail-title">{{selectedDocument.title}}</view></view><view class="detail-badge {{selectedDocument.searchable ? 'detail-ready' : ''}}">{{selectedDocument.statusText}}</view></view>
+      <view class="detail-grid"><view><text>来源</text>{{selectedDocument.source}}</view><view><text>版本</text>v{{selectedDocument.version || '1.0'}}</view><view><text>更新时间</text>{{selectedDocument.updatedAtText}}</view><view><text>知识切片</text>{{selectedDocument.indexedChunkCount || 0}} / {{selectedDocument.chunkCount || 0}}</view><view wx:if="{{!selectedDocument.builtin}}"><text>可见范围</text>{{selectedDocument.visibilityText}}</view><view wx:if="{{!selectedDocument.builtin}}"><text>核验状态</text>{{selectedDocument.verificationText}}</view><view wx:if="{{!selectedDocument.builtin}}"><text>有效期限</text>{{selectedDocument.validUntilText}}</view></view>
+      <view wx:if="{{isAdmin && selectedDocument.canReview && selectedDocument.previewLoaded}}"><button data-decision="approved" bindtap="reviewDocument">核验通过并发布</button><button data-decision="rejected" bindtap="reviewDocument">退回资料</button></view>
+      <button wx:if="{{isAdmin && selectedDocument.activeVersion}}" data-previous="{{selectedDocument._id}}" bindtap="chooseKnowledgeFile">上传替代版本</button>
+      <scroll-view class="detail-content" scroll-y="true"><text selectable="true">{{selectedDocument.content}}</text></scroll-view>
+    </view>
+  </view>
+
+  <view class="qa-history" wx:if="{{qaHistory.length}}"><view class="qa-history-title">最近复测记录</view><view class="qa-history-row" wx:for="{{qaHistory}}" wx:key="id"><text>{{item.generatedAt}}</text><text>{{item.passed}}/{{item.total}} 题 · {{item.accuracy}}%</text></view></view>
+</view>

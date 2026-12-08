@@ -1,0 +1,215 @@
+<view class="container assistant-page">
+  <view class="assistant-head chat-head">
+    <view class="robot-stage">
+      <view class="robot-cultural-aura robot-cultural-aura-{{digitalHumanSkin}}"></view>
+      <image class="robot-image robot-image-{{speechStatusTone}} {{motionEnabled ? '' : 'robot-motion-paused'}}" src="{{robotImage}}" mode="aspectFit" binderror="onRobotError"></image>
+      <view wx:if="{{lipSyncEnabled}}" class="robot-mouth mouth-frame-{{mouthFrame}}"></view>
+    </view>
+    <view class="assistant-head-main">
+      <view class="assistant-title">{{assistantName}}</view>
+      <view class="assistant-desc">{{activeVillageName}}</view>
+    </view>
+    <view class="assistant-head-tools"><button class="chat-control" bindtap="openSettings">声音设置</button></view>
+  </view>
+
+  <view class="chat-shortcuts">
+    <button class="chat-control" bindtap="toggleGuideMap">{{guideMapEnabled ? '关闭导览' : '开启导览'}}</button>
+    <button class="chat-control" bindtap="askNearbyService">附近服务</button>
+    <button class="chat-control" bindtap="toggleServicePanel" aria-expanded="{{showServicePanel}}">{{showServicePanel ? '收起服务' : '更多服务'}}</button>
+  </view>
+
+  <view class="service-hub-card" wx:if="{{showServicePanel}}">
+    <view class="service-hub-content">
+      <view class="assistant-service-grid">
+        <view class="assistant-service-btn" data-text="附近住哪里比较方便？" bindtap="askQuick"><view class="assistant-service-icon">宿</view><view>酒店建议</view></view>
+        <view class="assistant-service-btn" data-text="附近有什么好吃的？" bindtap="askQuick"><view class="assistant-service-icon">食</view><view>餐馆美食</view></view>
+        <view class="assistant-service-btn" bindtap="scrollToHistory"><view class="assistant-service-icon">游</view><view>发现景点</view></view>
+        <view class="assistant-service-btn" bindtap="openMyBookings"><view class="assistant-service-icon">订</view><view>我的预订</view></view>
+      </view>
+      <scroll-view class="service-scroll" scroll-x="true" show-scrollbar="false"><view class="service-row">
+        <view
+          class="service-pill"
+          wx:for="{{serviceModules}}"
+          wx:key="id"
+          data-ask="{{item.ask}}"
+          data-spot-id="{{item.targetSpotId}}"
+          bindtap="askServiceModule"
+        >
+          <view class="service-name">{{item.title}}</view>
+          <view class="service-type">{{item.subtitle}}</view>
+        </view>
+      </view></scroll-view>
+    </view>
+  </view>
+
+  <view class="arrival-card" wx:if="{{guideMapEnabled && currentStop}}">
+    <view class="arrival-top">
+      <view>
+        <view class="arrival-kicker">当前讲解点</view>
+        <view class="arrival-title">{{currentStop.spotName || currentStop.title}}</view>
+        <view class="arrival-meta">{{nearestStopDistance}} / {{activeVillageName}}</view>
+      </view>
+      <view class="arrival-close" bindtap="openCurrentSpot">详情</view>
+    </view>
+    <view class="arrival-desc">{{currentStop.audioScript}}</view>
+    <view class="arrival-task-row">
+      <view class="arrival-task" wx:if="{{currentStop.structured && currentStop.structured.routeRole}}">{{currentStop.structured.routeRole}}</view>
+      <view class="arrival-task" wx:if="{{currentStop.structured && currentStop.structured.audioFocus}}">{{currentStop.structured.audioFocus}}</view>
+    </view>
+  </view>
+
+  <view class="guide-map-panel" wx:if="{{guideMapEnabled}}">
+    <view class="guide-live-card">
+      <view class="guide-live-top">
+        <view>
+          <view class="guide-live-kicker {{guideTracking ? 'guide-live-kicker-active' : ''}}">{{guideTracking ? '正在导览' : '导览待开启'}}</view>
+          <view class="guide-live-title">{{activeVillageName}}实景导览</view>
+        </view>
+        <view class="guide-live-action" bindtap="refreshLocation">刷新定位</view>
+      </view>
+      <view class="guide-live-focus">
+        <view class="guide-live-label">当前讲解点</view>
+        <view class="guide-live-focus-name">{{currentStop.spotName || currentStop.title}}</view>
+      </view>
+      <view class="guide-live-grid">
+        <view class="guide-live-item">
+          <view class="guide-live-label">最近点位</view>
+          <view class="guide-live-value">{{nearestStopName}}</view>
+        </view>
+        <view class="guide-live-item">
+          <view class="guide-live-label">距离</view>
+          <view class="guide-live-value">{{nearestStopDistance}}</view>
+        </view>
+      </view>
+      <view class="guide-live-location"><text class="guide-live-location-label">定位</text><text>{{locationText}}</text></view>
+      <view class="guide-status" wx:if="{{!guideTracking}}">{{guideStatusText}}</view>
+      <view class="guide-broadcast-status">{{guideBroadcastStatus}}</view>
+      <view class="guide-actions">
+        <view class="guide-ghost-btn" bindtap="askCurrentStop">播报当前点位</view>
+        <view class="guide-solid-btn" bindtap="nextStop">下一站</view>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="message-scroll" id="chat-history" scroll-y="true" scroll-into-view="{{scrollTarget}}" enhanced="true">
+    <view class="message-list">
+      <view class="message-row {{item.role === 'user' ? 'message-user' : 'message-ai'}}" wx:for="{{messages}}" wx:key="id" id="{{item.id}}">
+        <view wx:if="{{item.role !== 'user'}}" class="message-side"><image class="message-avatar" src="{{robotPoses.sideTalk}}" mode="aspectFit"></image><view class="message-avatar-label">小景</view></view>
+        <view class="message-bubble">
+          <view class="message-text {{item.pending ? 'message-pending' : ''}}">{{item.content}}</view>
+          <button wx:if="{{item.role !== 'user' && item.content && !item.pending && !item.failed}}" class="message-audio-btn" data-message-id="{{item.id}}" bindtap="replayMessage">{{(item.responseId || item.id) === activePlayingResponseId ? '停止播放' : '播放语音'}}</button>
+          <view class="recommendation-list" wx:if="{{item.recommendationCards && item.recommendationCards.length}}">
+            <view class="recommendation-card" hover-class="recommendation-card-active" wx:for="{{item.recommendationCards}}" wx:for-item="place" wx:key="id" data-message-id="{{item.id}}" data-place-id="{{place.id}}" aria-role="button" bindtap="openRecommendationCard">
+              <image class="recommendation-image" wx:if="{{place.hasRealImage}}" src="{{place.image}}" mode="aspectFill"></image>
+              <view class="recommendation-image recommendation-image-empty" wx:else>暂无图片</view>
+              <view class="recommendation-main">
+                <view class="recommendation-name">{{place.name}}</view>
+                <view class="recommendation-meta">
+                  <text class="recommendation-rank">{{place.categoryLabel}}第{{place.rank}}名</text>
+                  <text class="recommendation-rating" wx:if="{{place.rating}}">★ {{place.rating}}</text>
+                  <text wx:if="{{place.reviewCount > 0}}">{{place.reviewCount}}条评价</text>
+                </view>
+                <view class="recommendation-meta" wx:if="{{place.distance || place.cost}}">
+                  <text wx:if="{{place.distance}}">{{place.distance}}</text>
+                  <text wx:if="{{place.cost}}">人均约 ¥{{place.cost}}</text>
+                </view>
+                <view class="recommendation-reason" wx:if="{{place.reason}}">{{place.reason}}</view>
+              </view>
+              <view class="recommendation-arrow" aria-hidden="true">›</view>
+            </view>
+            <view class="recommendation-more" data-category="{{item.recommendationCards[0].category}}" bindtap="openRecommendationList">{{item.recommendationCards[0].category === 'scenic' ? '查看更多景点' : '查看更多同类地点'}}</view>
+          </view>
+          <view class="action-card" wx:if="{{item.actionText}}" data-type="{{item.actionType}}" data-spot-id="{{item.actionSpotId}}" data-url="{{item.actionUrl}}" bindtap="openAction">
+            <view class="action-card-title">{{item.actionText}}</view>
+            <view class="action-card-arrow" aria-hidden="true">›</view>
+          </view>
+        </view>
+        <view wx:if="{{item.role === 'user'}}" class="message-side message-user-side"><image class="message-user-avatar" src="/assets/images/profile/visitor-default.jpg" mode="aspectFill" aria-label="游客默认头像"></image><view class="message-avatar-label">游客</view></view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <scroll-view class="quick-panel" scroll-x="true" show-scrollbar="false"><view class="chat-quick-row">
+    <view class="quick-chip" wx:for="{{quickQuestions}}" wx:key="id" data-text="{{item.text}}" bindtap="askQuick">{{item.label}}</view>
+  </view></scroll-view>
+
+  <view class="chat-composer">
+    <view class="input-panel">
+      <button class="chat-record {{recording ? 'chat-record-active' : ''}}" bindtap="toggleRecording" disabled="{{loading || transcribing}}">{{recording ? '结束' : (transcribing ? '识别中' : '录音')}}</button>
+      <input class="text-input" placeholder="问问小景…" value="{{inputValue}}" disabled="{{recording || transcribing}}" bindinput="onInput" confirm-type="send" bindconfirm="sendText" />
+      <button class="send-btn" disabled="{{!inputValue || loading || recording || transcribing}}" bindtap="sendText">发送</button>
+    </view>
+    <view class="chat-voice-note" wx:if="{{voiceTip}}" aria-live="polite">{{voiceTip}}</view>
+  </view>
+
+  <view class="settings-mask" wx:if="{{showSettings}}" bindtap="closeSettings"></view>
+  <view class="settings-drawer {{showSettings ? 'settings-drawer-show' : ''}}">
+    <view class="settings-top">
+      <view>
+        <view class="settings-title">小景设置</view>
+      </view>
+      <view class="settings-close" bindtap="closeSettings">关闭</view>
+    </view>
+
+    <view class="settings-section">
+      <view class="voice-mode-row"><view><view class="voice-mode-title">导览起点</view><view class="voice-mode-desc">从灵山大照壁附近开始游览，不影响手机实时定位。</view></view><switch checked="{{demoLocationEnabled}}" color="#1686d9" bindchange="setDemoLocation" /></view>
+    </view>
+
+    <view class="settings-section">
+      <view class="settings-label">播放</view>
+      <view class="voice-mode-row"><view class="voice-mode-title">打开小景声音</view><switch checked="{{!globallyMuted}}" color="#1686d9" bindchange="toggleGlobalVoiceSwitch" /></view>
+      <view class="voice-mode-row"><view class="voice-mode-title">自动念出回复</view><switch checked="{{chatAutoSpeak}}" color="#1686d9" bindchange="toggleAutoSpeak" /></view>
+      <view class="voice-mode-row"><view class="voice-mode-title">到景点自动讲解</view><switch checked="{{guideAutoBroadcast}}" color="#1686d9" bindchange="toggleGuideAutoBroadcast" /></view>
+    </view>
+
+    <view class="settings-section">
+      <view class="settings-label">播报节奏</view>
+      <view class="setting-chip-row">
+        <view
+          class="setting-chip {{ttsSpeed === item.value ? 'setting-chip-active' : ''}}"
+          wx:for="{{speechRateOptions}}"
+          wx:key="id"
+          data-value="{{item.value}}"
+          bindtap="chooseSpeechRate"
+        >{{item.label}}</view>
+      </view>
+      <view class="setting-chip-row">
+        <view
+          class="setting-chip {{ttsVolume === item.value ? 'setting-chip-active' : ''}}"
+          wx:for="{{speechVolumeOptions}}"
+          wx:key="id"
+          data-value="{{item.value}}"
+          bindtap="chooseSpeechVolume"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="settings-section">
+      <view class="settings-label">音色</view>
+      <view class="voice-mode-row"><view><view class="voice-mode-title">智能匹配音色</view><view class="voice-mode-desc">开启后按路线、文化故事和长辈场景自动选声；关闭后固定使用所选音色。</view></view><switch checked="{{voiceAutoSwitch}}" color="#1686d9" bindchange="toggleVoiceAutoSwitch" /></view>
+      <view class="voice-current-card">
+        <view class="voice-current-name">{{activeVoiceOptionName}}</view>
+        <view class="voice-current-desc">{{activeVoiceOptionDesc}}</view>
+      </view>
+      <view
+        class="voice-list-row {{voiceOptionId === item.id ? 'voice-list-row-active' : ''}}"
+        wx:for="{{voiceOptionList}}"
+        wx:key="id"
+      >
+        <view class="voice-list-main">
+          <view class="voice-list-title-row">
+            <view class="voice-list-name">{{item.name}}</view>
+            <view class="voice-list-current" wx:if="{{voiceOptionId === item.id}}">当前</view>
+          </view>
+          <view class="voice-list-desc">{{item.desc}}</view>
+        </view>
+        <view class="voice-list-actions">
+          <view class="voice-apply-btn {{voiceOptionId === item.id ? 'voice-apply-btn-active' : ''}}" data-option-id="{{item.id}}" bindtap="chooseVoice">
+            {{voiceOptionId === item.id ? '已启用' : '启用'}}
+          </view>
+          <view class="voice-preview-btn" data-id="{{item.id}}" data-label="{{item.sampleLabel}}" bindtap="previewSampleVoice">试听</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

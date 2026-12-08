@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "导览总览",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/index",
+    "ai-float": "/components/ai-float/index"
+  }
+}

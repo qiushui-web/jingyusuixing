@@ -1,0 +1,70 @@
+<view class="container with-tabbar discover-page" style="{{themeStyle}}">
+  <view class="discover-header">
+    <view>
+      <view class="discover-kicker">{{currentVillageName}}</view>
+      <view class="discover-title">发现周边</view>
+    </view>
+    <view class="discover-profile" bindtap="openProfile">我</view>
+  </view>
+
+  <view class="discover-assistant" bindtap="askAssistant" data-prompt="请根据我现在的位置推荐酒店、餐馆和好玩的地方。">
+    <view class="assistant-mark">问</view>
+    <view class="assistant-copy">
+      <view class="assistant-title">让小景帮你选</view>
+      <view class="assistant-desc">说说时间和同行人，获取游玩建议</view>
+    </view>
+    <view class="assistant-arrow">›</view>
+  </view>
+
+  <scroll-view class="discover-filters" scroll-x="true" show-scrollbar="false">
+    <view class="filter-row">
+      <view class="filter-item {{activeFilter === item ? 'filter-item-active' : ''}}" wx:for="{{filters}}" wx:key="*this" data-filter="{{item}}" bindtap="switchFilter">{{item}}</view>
+    </view>
+  </scroll-view>
+
+  <view class="feed-title-row">
+    <view><view class="feed-title">附近推荐</view></view>
+    <view class="view-switch"><view class="view-option {{viewMode === 'list' ? 'active' : ''}}" data-mode="list" bindtap="switchView">列表</view><view class="view-option {{viewMode === 'map' ? 'active' : ''}}" data-mode="map" bindtap="switchView">地图</view></view>
+  </view>
+
+  <view class="range-notice"><view>{{rangeNotice}}</view><text>营业时间、价格和服务状态请以当天现场信息为准。</text></view>
+
+  <view class="feed-list" wx:if="{{viewMode === 'list'}}">
+    <view class="feed-card" wx:for="{{visibleFeed}}" wx:key="id" data-id="{{item.id}}" bindtap="openPost">
+      <image class="feed-image" wx:if="{{item.hasRealImage}}" src="{{item.image}}" mode="aspectFill" data-id="{{item.id}}" binderror="onFeedImageError"></image>
+      <view class="feed-image-empty" wx:else><view>暂无图片</view><text>打开地图查看商家最新照片</text></view>
+      <view class="feed-body">
+        <view class="feed-topline">
+          <view class="feed-kind">{{item.kind}}</view>
+        <view class="feed-rating">★ {{item.rating}} · {{item.reviewCount || 32}}条评价</view>
+        </view>
+        <view class="feed-name">{{item.title}}</view>
+        <view wx:if="{{item.noticeLabel}}" class="notice-status notice-{{item.noticeState}}"><view>{{item.noticeLabel}}</view><text wx:if="{{item.noticeSource}}">{{item.noticeSource}} · {{item.noticePublishedAt}}</text></view>
+        <view class="feed-summary">{{item.summary}}</view>
+        <view class="feed-meta-row">
+          <view>{{item.distance}}</view>
+          <view>{{item.meta}}</view>
+        </view>
+        <view class="feed-tags"><text class="feed-tag" wx:for="{{item.tags}}" wx:key="*this">{{item}}</text></view>
+        <view class="feed-social"><text>查看详情</text><text>让小景安排</text></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="discover-map-wrap" wx:else>
+    <map wx:if="{{nativeMap}}" class="discover-map" latitude="{{mapCenter.latitude}}" longitude="{{mapCenter.longitude}}" scale="{{mapScale}}" min-scale="13" max-scale="16" markers="{{mapMarkers}}" polygons="{{mapPolygons}}" polyline="{{mapPolyline}}" show-location="true" show-scale="true" show-compass="{{false}}" enable-traffic="{{false}}" enable-poi="{{false}}" enable-building="{{false}}" enable-zoom="true" enable-scroll="true" bindmarkertap="onMarkerTap" bindregionchange="handleMapRegionChange"></map>
+    <guide-schematic wx:else class="discover-map" style="width:100%;height:720rpx;" markers="{{mapMarkers}}" bind:markertap="onMarkerTap" />
+    <view class="discover-map-scope"><view class="scope-dot"></view><view>{{currentVillageName}}</view></view>
+    <view class="discover-map-legend" wx:if="{{mapLegend.length}}"><view class="discover-map-legend-row"><view wx:for="{{mapLegend}}" wx:key="id" class="discover-map-legend-item"><view class="discover-map-legend-dot map-legend-dot-{{item.id}}"></view>{{item.label}}</view></view></view>
+    <view class="map-place-card" wx:if="{{selectedMapPlace}}" bindtap="openSelectedMapPlace">
+      <image wx:if="{{selectedMapPlace.hasRealImage}}" src="{{selectedMapPlace.image}}" mode="aspectFill" data-id="{{selectedMapPlace.id}}" binderror="onFeedImageError"></image>
+      <view class="map-place-image-empty" wx:else>暂无图片</view>
+      <view class="map-place-body"><view class="map-place-kind">{{selectedMapPlace.kind}} · ★ {{selectedMapPlace.rating}} · {{selectedMapPlace.reviewCount || 32}}条评价</view><view class="map-place-title">{{selectedMapPlace.title}}</view><view class="map-place-meta">{{selectedMapPlace.distance}} · 点击查看详情</view></view>
+      <view class="map-place-guide" catchtap="openSelectedGuideMap">{{selectedMapPlace.noticeState === 'closed' ? '临时关闭' : '去导览'}}</view>
+    </view>
+    <view class="map-empty" wx:if="{{!mapMarkers.length}}">这个分类暂时没有地图点位，试试其他分类或列表浏览。</view>
+  </view>
+
+  <view class="discover-empty" wx:if="{{!visibleFeed.length}}">这个分类暂时没有推荐，换个分类或直接问小景。</view>
+  <view class="tab-page-spacer"></view>
+</view>

@@ -1,0 +1,14 @@
+.notice-page { padding: 32rpx; background: #f3f6fa; color: #17324d; min-height: 100vh; box-sizing: border-box; }
+.heading { font-size: 40rpx; font-weight: 700; margin-bottom: 20rpx; }
+.intro, .hint { font-size: 25rpx; color: #52677a; line-height: 1.7; overflow-wrap: break-word; }
+.panel { padding: 28rpx; margin: 24rpx 0; border-radius: 20rpx; background: white; }
+.title { font-size: 30rpx; font-weight: 600; margin-bottom: 18rpx; }
+label { display: block; font-size: 28rpx; margin: 24rpx 0; }
+input, textarea, .picker { padding: 18rpx; background: #f3f6fa; border: 1rpx solid #c8d4df; border-radius: 10rpx; margin-top: 12rpx; }
+textarea { width: 100%; box-sizing: border-box; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; font-size: 26rpx; }
+.error { background: #fff0df; color: #814600; padding: 24rpx; line-height: 1.6; }
+.actions { display: flex; gap: 20rpx; }
+.actions button { flex: 1; }
+.evidence { white-space: pre-wrap; margin: 16rpx 0; line-height: 1.7; font-size: 28rpx; }
+button { margin-top: 20rpx; font-size: 28rpx; }

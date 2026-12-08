@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "景区地点采集",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/index",
+    "guide-schematic": "/components/guide-schematic/index"
+  }
+}

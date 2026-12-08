@@ -1,0 +1,47 @@
+<view class="admin-page">
+  <page-back />
+  <view class="admin-hero">
+    <view class="hero-kicker">智慧文旅 · 运营管理</view>
+    <view class="hero-row"><view><view class="hero-title">景区运营中心</view><view class="hero-note">{{dataModeNote}}</view></view><picker mode="selector" range="{{periodOptions}}" range-key="label" value="{{periodIndex}}" bindchange="selectPeriod"><view class="period-picker">近{{periodDays}}天⌄</view></picker></view>
+  </view>
+  <view class="admin-body">
+    <view class="state-card" wx:if="{{loading}}"><view class="state-spinner"></view><view>正在读取运营数据…</view></view>
+    <view class="state-card state-error" wx:elif="{{error}}"><view class="state-title">运营数据暂不可用</view><view class="state-desc">{{error}}</view><view class="retry-btn" bindtap="retry">重新加载</view></view>
+    <block wx:else>
+      <view class="section-card summary-card">
+        <view class="section-heading"><view><view class="section-title">运营概览</view><view class="section-subtitle">数据更新于 {{generatedAtText}}</view></view><view class="overview-link" data-section="service" data-visualization="serviceTrend" bindtap="openInsights">详细分析 ›</view></view>
+        <view class="experience-note" wx:if="{{experienceSampleCount}}">当前统计包含 {{experienceSampleCount}} 条演示服务记录。</view>
+        <view class="summary-grid">
+          <view class="summary-item metric-blue" data-section="service" data-visualization="serviceTrend" bindtap="openInsights"><view class="summary-label">导览与咨询</view><view class="summary-value">{{stats.serviceCount}}</view><view class="summary-hint">较上期 {{stats.serviceChangeRate}}%</view></view>
+          <view class="summary-item metric-purple" data-section="service" data-visualization="visitorTrend" bindtap="openInsights"><view class="summary-label">活跃游客</view><view class="summary-value">{{stats.activeUsers}}</view><view class="summary-hint">统计周期内</view></view>
+          <view class="summary-item metric-orange" data-section="quality" data-visualization="responseLatency" bindtap="openInsights"><view class="summary-label">平均响应</view><view class="summary-value">{{stats.avgLatencyMs}}<text class="summary-unit">ms</text></view><view class="summary-hint">5秒响应 {{stats.responseUnder5sRate}}%</view></view>
+          <view class="summary-item metric-green" data-section="feedback" data-visualization="ratingDistribution" bindtap="openInsights"><view class="summary-label">游客评分</view><view class="summary-value">{{stats.satisfaction}}<text class="summary-unit">/5</text></view><view class="summary-hint">{{stats.reviewCount}} 条有效评价</view></view>
+        </view>
+        <view class="trend-title">每日服务量</view>
+        <view class="trend-chart" wx:if="{{dailyTrend.length}}"><view class="trend-column" wx:for="{{dailyTrend}}" wx:key="name"><view class="trend-value">{{item.count}}</view><view class="trend-track"><view class="trend-bar" style="height: {{item.height}}%;"></view></view><view class="trend-label">{{item.name}}</view></view></view>
+        <view class="empty-inline" wx:else>当前周期暂无服务记录</view>
+        <view class="data-warning" wx:if="{{dataWarnings.length}}">部分数据源暂不可用，缺失项 {{dataWarnings.length}} 个，其他运营数据仍可查看。</view>
+      </view>
+      <view class="section-card mix-card">
+        <view class="section-heading"><view><view class="section-title">咨询场景构成</view><view class="section-subtitle">按本周期服务次数排序</view></view><view class="overview-link" data-section="service" data-visualization="serviceCategories" bindtap="openInsights">查看详情 ›</view></view>
+        <view class="mix-empty" wx:if="{{!categoryChartItems.length}}">当前周期暂无服务分类数据</view>
+        <view class="mix-list" wx:else>
+          <view class="mix-row" wx:for="{{categoryChartItems}}" wx:key="label">
+            <view class="mix-label">{{item.label}}</view>
+            <view class="mix-track"><view class="mix-bar" style="width: {{item.width}}%; background: {{item.color}};"></view></view>
+            <view class="mix-value">{{item.count}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="section-card domain-card">
+        <view class="section-heading"><view><view class="section-title">运营板块</view><view class="section-subtitle">点击进入专题查看完整数据</view></view></view>
+        <view class="domain-grid">
+          <view class="domain-tile tile-service" data-section="service" data-visualization="serviceCategories" bindtap="openInsights"><view class="tile-index">01</view><view class="tile-title">游客服务</view><view class="tile-stat">{{stats.serviceCount}}<text>次服务</text></view><view class="tile-arrow">›</view></view>
+          <view class="domain-tile tile-collection" data-section="collection" data-visualization="collectionSources" bindtap="openInsights"><view class="tile-index">02</view><view class="tile-title">内容采集</view><view class="tile-stat">{{cloudDocumentCount}}<text>份知识资料</text></view><view class="tile-arrow">›</view></view>
+          <view class="domain-tile tile-quality" data-section="quality" data-visualization="responseLatency" bindtap="openInsights"><view class="tile-index">03</view><view class="tile-title">服务质量</view><view class="tile-stat">{{stats.responseUnder5sRate}}<text>% 五秒响应</text></view><view class="tile-arrow">›</view></view>
+          <view class="domain-tile tile-feedback" data-section="feedback" data-visualization="ratingDistribution" bindtap="openInsights"><view class="tile-index">04</view><view class="tile-title">反馈分析</view><view class="tile-stat">{{stats.reviewCount}}<text>条评价</text></view><view class="tile-arrow">›</view></view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

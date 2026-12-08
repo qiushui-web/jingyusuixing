@@ -1,0 +1,261 @@
+.service-check-page {
+  min-height: 100vh;
+  padding-bottom: 48rpx;
+}
+
+.summary-card {
+  padding: 30rpx;
+  border-radius: 30rpx;
+  color: #fffaf2;
+  box-shadow: 0 18rpx 40rpx rgba(117, 49, 31, 0.14);
+  background: linear-gradient(135deg, #7c6554 0%, #9a8068 100%);
+}
+
+.summary-card-running {
+  background: linear-gradient(135deg, #7d4027 0%, #b86d2d 54%, #efb062 100%);
+}
+
+.summary-card-success {
+  background: linear-gradient(135deg, #285842 0%, #3f8158 54%, #7fc784 100%);
+}
+
+.summary-card-error {
+  background: linear-gradient(135deg, #7f1c1c 0%, #b83424 54%, #de7b37 100%);
+}
+
+.summary-kicker {
+  font-size: 22rpx;
+  font-weight: 800;
+  opacity: 0.88;
+}
+
+.summary-title {
+  margin-top: 10rpx;
+  font-size: 40rpx;
+  line-height: 1.2;
+  font-weight: 900;
+}
+
+.summary-desc,
+.summary-url {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: rgba(255, 250, 242, 0.9);
+  word-break: break-all;
+}
+
+.config-card,
+.stage-list,
+.card {
+  margin-top: 22rpx;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.compact-btn {
+  margin: 0;
+  min-width: 180rpx;
+  line-height: 1.4;
+}
+
+.setting-input {
+  margin-top: 16rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 20rpx;
+  background: #fff6e8;
+  border: 2rpx solid #efdfca;
+  font-size: 25rpx;
+  color: #2f241f;
+}
+
+.play-tip,
+.hint-copy,
+.empty-text {
+  margin-top: 14rpx;
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #6c5a4f;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.tag-item {
+  padding: 10rpx 16rpx;
+  border-radius: 999rpx;
+  background: #fff1dd;
+  color: #1267a5;
+  font-size: 22rpx;
+  font-weight: 800;
+  border: 1rpx solid #efcf9e;
+}
+
+.provider-panel {
+  margin-top: 18rpx;
+  padding: 18rpx;
+  border-radius: 20rpx;
+  background: #fff8ee;
+  border: 2rpx solid #efdfca;
+}
+
+.provider-title {
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #2f241f;
+}
+
+.provider-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.provider-chip,
+.provider-strict {
+  padding: 10rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.provider-chip {
+  background: #f3eadc;
+  color: #7a6658;
+}
+
+.provider-chip-active,
+.provider-strict-on {
+  background: #1686d9;
+  color: #fffaf2;
+}
+
+.provider-strict {
+  display: inline-flex;
+  margin-top: 14rpx;
+  background: #fff1dd;
+  color: #1267a5;
+  border: 1rpx solid #efcf9e;
+}
+
+.stage-card {
+  margin-top: 16rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: #fffaf2;
+  box-shadow: 0 10rpx 26rpx rgba(117, 49, 31, 0.08);
+  border: 2rpx solid transparent;
+}
+
+.stage-card-idle {
+  border-color: #f0e2cc;
+}
+
+.stage-card-running {
+  border-color: #efbf7d;
+  background: #fff6e9;
+}
+
+.stage-card-success {
+  border-color: #a6d2ac;
+  background: #f3fbf1;
+}
+
+.stage-card-error {
+  border-color: #f0b09f;
+  background: #fff3ee;
+}
+
+.stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.stage-title {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #2f241f;
+}
+
+.stage-badge {
+  flex: 0 0 auto;
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 800;
+}
+
+.stage-badge-idle {
+  background: #f3eadc;
+  color: #7a6658;
+}
+
+.stage-badge-running {
+  background: #fff0d0;
+  color: #9a5a17;
+}
+
+.stage-badge-success {
+  background: #e8f6e6;
+  color: #2f6b2f;
+}
+
+.stage-badge-error {
+  background: #fde7df;
+  color: #1267a5;
+}
+
+.stage-detail {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #6c5a4f;
+}
+
+.attempt-list {
+  margin-top: 8rpx;
+}
+
+.attempt-item {
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #f2e8d7;
+}
+
+.attempt-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.attempt-url {
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #35241f;
+  font-weight: 800;
+  word-break: break-all;
+}
+
+.attempt-detail {
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  line-height: 1.5;
+}
+
+.attempt-ok {
+  color: #2f6b2f;
+}
+
+.attempt-error {
+  color: #1267a5;
+}

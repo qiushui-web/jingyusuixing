@@ -1,0 +1,161 @@
+<view class="container retrieval-page">
+  <page-nav trail="首页 / 管理后台 / 检索对比" title="检索对比" desc="输入问题，对比三种检索策略的召回效果。"></page-nav>
+
+  <!-- Input section -->
+  <view class="card mt-card-slide">
+    <view class="section-title">测试问题</view>
+    <view class="section-desc">输入一个游客常问的问题，同时调用三种检索方式并对比结果。</view>
+    <view class="query-row">
+      <input
+        class="query-input"
+        value="{{query}}"
+        placeholder="例如：灵山大佛有多高？"
+        bindinput="onQueryInput"
+        confirm-type="search"
+        bindconfirm="runComparison"
+        maxlength="200"
+      />
+      <button class="btn-primary run-btn" loading="{{running}}" bindtap="runComparison">开始对比</button>
+    </view>
+    <view class="preset-row">
+      <view
+        class="preset-chip"
+        wx:for="{{presetQuestions}}"
+        wx:key="*this"
+        data-text="{{item}}"
+        bindtap="pickPreset"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- Comparison columns -->
+  <view class="compare-area" wx:if="{{hasResult}}">
+    <scroll-view class="compare-scroll" scroll-x="true" enhanced="true" show-scrollbar="{{false}}">
+
+      <view class="compare-track">
+        <!-- Keyword column -->
+        <view class="method-card mt-card-slide" style="animation-delay:.05s">
+          <view class="method-head">
+            <view class="method-name">{{keyword.label}}</view>
+            <view class="timing-badge" wx:if="{{!keyword.loading}}">{{keyword.timing}}ms</view>
+          </view>
+
+          <view class="method-loading" wx:if="{{keyword.loading}}">
+            <view class="loading-dot"></view>
+            <text>检索中…</text>
+          </view>
+
+          <view class="method-error" wx:elif="{{keyword.error}}">
+            <text>{{keyword.error}}</text>
+          </view>
+
+          <view class="method-empty" wx:elif="{{!keyword.results.length}}">
+            <text>暂无召回结果</text>
+          </view>
+
+          <view class="result-list" wx:else>
+            <view class="result-item tier-{{item.tier}}" wx:for="{{keyword.results}}" wx:key="content">
+              <view class="result-head">
+                <view class="result-score">{{item.scoreText}}</view>
+                <view class="result-tier-label">{{item.tier === 'best' ? '最佳' : item.tier === 'partial' ? '部分' : '未命中'}}</view>
+              </view>
+              <view class="result-content">{{item.content}}</view>
+              <view class="result-meta" wx:if="{{item.source}}">
+                <text class="meta-source">{{item.source}}</text>
+                <text class="meta-heading" wx:if="{{item.headingPath}}">{{item.headingPath}}</text>
+              </view>
+              <view class="result-reasons" wx:if="{{item.reasonsText}}">{{item.reasonsText}}</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- Vector column -->
+        <view class="method-card mt-card-slide" style="animation-delay:.12s">
+          <view class="method-head">
+            <view class="method-name">{{vector.label}}</view>
+            <view class="timing-badge" wx:if="{{!vector.loading}}">{{vector.timing}}ms</view>
+          </view>
+
+          <view class="method-loading" wx:if="{{vector.loading}}">
+            <view class="loading-dot"></view>
+            <text>检索中…</text>
+          </view>
+
+          <view class="method-error" wx:elif="{{vector.error}}">
+            <text>{{vector.error}}</text>
+          </view>
+
+          <view class="method-empty" wx:elif="{{!vector.results.length}}">
+            <text>暂无召回结果</text>
+          </view>
+
+          <view class="result-list" wx:else>
+            <view class="result-item tier-{{item.tier}}" wx:for="{{vector.results}}" wx:key="content">
+              <view class="result-head">
+                <view class="result-score">{{item.scoreText}}</view>
+                <view class="result-tier-label">{{item.tier === 'best' ? '最佳' : item.tier === 'partial' ? '部分' : '未命中'}}</view>
+              </view>
+              <view class="result-content">{{item.content}}</view>
+              <view class="result-meta" wx:if="{{item.source}}">
+                <text class="meta-source">{{item.source}}</text>
+                <text class="meta-heading" wx:if="{{item.headingPath}}">{{item.headingPath}}</text>
+              </view>
+              <view class="result-reasons" wx:if="{{item.reasonsText}}">{{item.reasonsText}}</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- Hybrid column -->
+        <view class="method-card mt-card-slide" style="animation-delay:.19s">
+          <view class="method-head">
+            <view class="method-name">{{hybrid.label}}</view>
+            <view class="timing-badge" wx:if="{{!hybrid.loading}}">{{hybrid.timing}}ms</view>
+          </view>
+
+          <view class="method-loading" wx:if="{{hybrid.loading}}">
+            <view class="loading-dot"></view>
+            <text>检索中…</text>
+          </view>
+
+          <view class="method-error" wx:elif="{{hybrid.error}}">
+            <text>{{hybrid.error}}</text>
+          </view>
+
+          <view class="method-empty" wx:elif="{{!hybrid.results.length}}">
+            <text>暂无召回结果</text>
+          </view>
+
+          <view class="result-list" wx:else>
+            <view class="result-item tier-{{item.tier}}" wx:for="{{hybrid.results}}" wx:key="content">
+              <view class="result-head">
+                <view class="result-score">{{item.scoreText}}</view>
+                <view class="result-tier-label">{{item.tier === 'best' ? '最佳' : item.tier === 'partial' ? '部分' : '未命中'}}</view>
+              </view>
+              <view class="result-content">{{item.content}}</view>
+              <view class="result-meta" wx:if="{{item.source}}">
+                <text class="meta-source">{{item.source}}</text>
+                <text class="meta-heading" wx:if="{{item.headingPath}}">{{item.headingPath}}</text>
+              </view>
+              <view class="result-reasons" wx:if="{{item.reasonsText}}">{{item.reasonsText}}</view>
+            </view>
+          </view>
+        </view>
+
+      </view>
+    </scroll-view>
+
+    <!-- Legend -->
+    <view class="legend-row mt-card-slide" style="animation-delay:.26s">
+      <view class="legend-item legend-best"><view class="legend-dot"></view><text>最佳匹配</text></view>
+      <view class="legend-item legend-partial"><view class="legend-dot"></view><text>部分匹配</text></view>
+      <view class="legend-item legend-miss"><view class="legend-dot"></view><text>未命中</text></view>
+    </view>
+  </view>
+
+  <!-- Empty state before first search -->
+  <view class="card empty-state" wx:if="{{!hasResult}}">
+    <view class="empty-icon">&#128269;</view>
+    <view class="empty-title">输入问题后点击"开始对比"</view>
+    <view class="empty-desc">系统将同时调用关键词检索、向量检索和混合检索三种策略，并排展示召回结果。</view>
+  </view>
+</view>

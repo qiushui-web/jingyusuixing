@@ -1,0 +1,4 @@
+{
+  "navigationBarTitleText": "公告审核",
+  "usingComponents": { "page-back": "/components/page-back/index" }
+}

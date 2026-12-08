@@ -1,0 +1,47 @@
+@import "../shared-subpage.wxss";
+
+.plain-card {
+  margin-top: 20rpx;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 22rpx 0;
+  border-top: 1rpx solid #efdfca;
+}
+
+.task-row:first-of-type {
+  border-top: 0;
+}
+
+.task-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54rpx;
+  height: 54rpx;
+  border-radius: 18rpx;
+  background: #f1e7d8;
+  color: #1267a5;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.task-check-done {
+  background: #1686d9;
+  color: #fffaf2;
+}
+
+.task-name {
+  flex: 1;
+  font-size: 27rpx;
+  font-weight: 800;
+  color: #2f241f;
+}
+
+.task-status {
+  font-size: 23rpx;
+  color: #7a6658;
+}

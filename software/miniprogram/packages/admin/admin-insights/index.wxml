@@ -1,0 +1,45 @@
+<view class="insights-page">
+  <page-back />
+  <view class="insights-hero">
+    <view class="insights-topline"><view class="insights-kicker">景区运营中心 / 专题分析</view><picker mode="selector" range="{{periodOptions}}" range-key="label" value="{{periodIndex}}" bindchange="selectPeriod"><view class="period-picker">近{{periodDays}}天⌄</view></picker></view>
+    <view class="insights-title">{{meta.title}}</view>
+    <view class="insights-subtitle">{{meta.subtitle}}</view>
+    <scroll-view class="section-switch" scroll-x="true" enhanced="true" show-scrollbar="false">
+      <view class="section-option {{section === 'service' ? 'section-option-active' : ''}}" data-section="service" bindtap="switchSection">游客服务</view>
+      <view class="section-option {{section === 'collection' ? 'section-option-active' : ''}}" data-section="collection" bindtap="switchSection">内容采集</view>
+      <view class="section-option {{section === 'quality' ? 'section-option-active' : ''}}" data-section="quality" bindtap="switchSection">服务质量</view>
+      <view class="section-option {{section === 'feedback' ? 'section-option-active' : ''}}" data-section="feedback" bindtap="switchSection">反馈分析</view>
+    </scroll-view>
+    <view class="insights-controls">
+      <view class="insights-control-label">当前图表</view>
+      <picker mode="selector" range="{{visualizationOptions}}" range-key="label" value="{{visualizationIndex}}" bindchange="selectVisualization">
+        <view class="visualization-picker">{{visualizationOptions[visualizationIndex].label}}⌄</view>
+      </picker>
+    </view>
+  </view>
+  <view class="insights-body">
+    <view class="state-card" wx:if="{{loading}}"><view class="state-spinner"></view><view>正在汇总统计…</view></view>
+    <view class="state-card state-error" wx:elif="{{error}}"><view class="state-title">分析数据暂不可用</view><view class="state-desc">{{error}}</view><view class="retry-btn" bindtap="retry">重新加载</view></view>
+    <block wx:else>
+      <view class="section-overview" wx:if="{{section === 'service'}}"><view class="overview-number">{{analyticsData.serviceCount}}</view><view class="overview-copy"><view class="overview-title">游客服务总量</view><view class="overview-subtitle">近{{periodDays}}天 · {{analyticsData.activeUsers}}位活跃游客</view></view><view class="overview-change">{{analyticsData.responseUnder5sRate}}%<text>5秒内响应</text></view></view>
+      <view class="section-overview" wx:elif="{{section === 'collection'}}"><view class="overview-number">{{analyticsData.documents.length}}</view><view class="overview-copy"><view class="overview-title">知识资料</view><view class="overview-subtitle">覆盖采集任务与资料处理状态</view></view><view class="overview-change">{{collectorData.activeCount || 0}}<text>有效点位</text></view></view>
+      <view class="section-overview" wx:elif="{{section === 'quality'}}"><view class="overview-number">{{analyticsData.avgLatencyMs}}</view><view class="overview-copy"><view class="overview-title">平均响应耗时<text class="overview-unit">ms</text></view><view class="overview-subtitle">统计范围内有效服务记录</view></view><view class="overview-change">{{analyticsData.responseUnder5sRate}}%<text>5秒内响应</text></view></view>
+      <view class="section-overview" wx:elif="{{section === 'feedback'}}"><view class="overview-number">{{analyticsData.reviewAnalytics.averageRating}}</view><view class="overview-copy"><view class="overview-title">游客平均评分<text class="overview-unit">/5</text></view><view class="overview-subtitle">{{analyticsData.reviewAnalytics.sampleSize}}条评价 · 仅展示聚合结果</view></view><view class="overview-change">{{experienceSampleCount}}<text>演示服务样本</text></view></view>
+      <view class="data-warning" wx:if="{{dataWarnings.length}}">部分数据源暂不可用，部分指标可能不完整。</view>
+      <view class="experience-note" wx:if="{{experienceSampleCount}}">统计包含 {{experienceSampleCount}} 条标记为演示的服务数据，仅用于可视化，不代表真实运营表现。</view>
+      <view class="chart-grid">
+        <view class="section-card chart-card chart-{{item.layout}} chart-kind-{{item.type}}" wx:for="{{sectionCharts}}" wx:key="key" wx:if="{{item.key === activeVisualization}}">
+          <view class="chart-toolbar"><view><view class="section-title">{{item.title}}</view><view class="section-subtitle">统计样本 {{item.sample}}</view></view><view class="chart-type-tag">{{item.typeLabel}}</view></view>
+          <view wx:if="{{item.empty}}" class="empty-chart compact-empty">本周期暂无此类数据</view>
+          <view wx:elif="{{item.type === 'trend'}}" class="trend-chart"><view class="trend-column" wx:for="{{item.items}}" wx:for-item="point" wx:key="name"><view class="trend-value">{{point.valueText}}</view><view class="trend-track"><view class="trend-bar" style="height: {{point.height}}%; background: {{point.color}};"></view></view><view class="trend-label">{{point.name}}</view></view></view>
+          <view wx:elif="{{item.type === 'columns'}}" class="column-chart"><view class="column-item" wx:for="{{item.items}}" wx:for-item="point" wx:key="name"><view class="column-value">{{point.valueText}}</view><view class="column-track"><view class="column-fill" style="height: {{point.height}}%; background: {{point.color}};"></view></view><view class="column-label">{{point.name}}</view></view></view>
+          <view wx:elif="{{item.type === 'segments'}}" class="segment-chart"><view class="segment-total">{{item.sample}}<text>条记录</text></view><view class="segment-track"><view class="segment-fill" wx:for="{{item.items}}" wx:for-item="point" wx:key="name" style="width: {{point.width}}%; background: {{point.color}};"></view></view><view class="segment-legend"><view class="legend-item" wx:for="{{item.items}}" wx:for-item="point" wx:key="name"><view class="legend-dot" style="background: {{point.color}};"></view><view class="legend-name">{{point.name}}</view><view class="legend-value">{{point.count}}</view></view></view></view>
+          <view wx:elif="{{item.type === 'percent'}}" class="percent-chart"><view class="percent-value">{{item.items[0].valueText}}<text>%</text></view><view class="percent-track"><view class="percent-bar" style="width: {{item.items[0].width}}%;"></view></view></view>
+          <view wx:else class="bar-list"><view class="bar-row" wx:for="{{item.items}}" wx:for-item="point" wx:key="name"><view class="bar-label">{{point.name}}</view><view class="bar-track"><view class="bar-fill" style="width: {{point.width}}%; background: {{point.color}};"></view></view><view class="bar-value">{{point.valueText}}</view></view></view>
+          <view class="chart-footnote" wx:if="{{section === 'feedback'}}">评价仅展示评分、主题和状态汇总。</view>
+        </view>
+      </view>
+      <view class="section-card ai-card"><view class="section-heading"><view><view class="section-title">AI运营分析</view><view class="section-subtitle">综合本板块的图表与聚合指标生成发现和建议</view></view></view><button class="analysis-button" loading="{{aiLoading}}" disabled="{{aiLoading || !sectionHasData}}" bindtap="generateAiAnalysis">{{aiLoading ? '正在分析' : '生成运营建议'}}</button><view class="ai-error" wx:if="{{aiError}}">{{aiError}}</view><view class="ai-result" wx:if="{{aiAnalysis}}"><view class="ai-result-heading"><view class="ai-result-title">分析结果</view><view class="ai-result-time">{{aiGeneratedAt}}</view></view><view class="ai-summary">{{aiAnalysis.summary}}</view><view class="ai-subheading" wx:if="{{aiAnalysis.observations.length}}">主要发现</view><view class="ai-observation" wx:for="{{aiAnalysis.observations}}" wx:key="index"><view class="ai-item-title">{{item.title}}</view><view class="ai-item-detail">{{item.evidence}}</view></view><view class="ai-subheading" wx:if="{{aiAnalysis.actions.length}}">建议处理</view><view class="ai-action" wx:for="{{aiAnalysis.actions}}" wx:key="index"><view class="ai-priority">{{item.priority}}</view><view class="ai-action-main"><view class="ai-item-title">{{item.action}}</view><view class="ai-item-detail">{{item.basis}}</view></view></view><view class="ai-limitations" wx:if="{{aiAnalysis.limitations}}">{{aiAnalysis.limitations}}</view></view></view>
+    </block>
+  </view>
+</view>

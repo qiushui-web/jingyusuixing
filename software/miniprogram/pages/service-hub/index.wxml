@@ -1,0 +1,39 @@
+<view class="container sub-page">
+  <page-nav trail="首页 / 便民服务" title="便民服务" desc="停车、卫生间、休息点与游客服务。"></page-nav>
+
+  <view class="svc-hero-banner">
+    <image class="svc-hero-bg" src="{{heroImage}}" mode="aspectFill"></image>
+    <view class="svc-hero-overlay"></view>
+    <view class="svc-hero-content">
+      <view class="svc-hero-title">{{villageName}}</view>
+      <view class="svc-hero-desc">常用服务与游览提示</view>
+    </view>
+  </view>
+
+  <view class="svc-main-list">
+    <view class="svc-card card" wx:for="{{serviceHub}}" wx:key="id">
+      <view class="svc-card-top">
+        <view class="svc-card-name">{{item.name}}</view>
+        <view class="svc-card-type">{{item.type}}</view>
+      </view>
+      <view class="svc-card-addr">{{item.address}}</view>
+      <view class="svc-card-meta" wx:if="{{item.distance || item.hours}}">{{item.distance}}<text wx:if="{{item.distance && item.hours}}"> · </text>{{item.hours}}</view>
+      <view class="svc-tips">
+        <view class="svc-tip" wx:for="{{item.tips}}" wx:for-item="tip" wx:key="*this">
+          <view class="svc-tip-dot"></view>
+          <text class="svc-tip-text">{{tip}}</text>
+        </view>
+      </view>
+      <view class="svc-card-actions">
+        <button class="svc-nav-btn" data-url="{{item.linkUrl}}" data-lat="{{item.latitude}}" data-lng="{{item.longitude}}" data-name="{{item.name}}" data-address="{{item.address}}" bindtap="openMapLink">{{item.canNavigate ? '导航前往' : '问小景带路'}}</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="svc-ask card">
+    <view class="section-title">还有问题？</view>
+    <view class="svc-ask-desc">关于吃饭、买东西、无障碍通道等问题，可以直接问小景。</view>
+    <button class="svc-ask-btn" bindtap="openAssistant">呼叫小景</button>
+  </view>
+</view>
+<ai-float scene="service" />

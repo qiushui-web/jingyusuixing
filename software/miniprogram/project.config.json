@@ -1,0 +1,11 @@
+{
+  "projectname": "景域随行",
+  "description": "景域随行游客演示",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "appid": "",
+  "setting": {
+    "urlCheck": true,
+    "es6": true
+  }
+}

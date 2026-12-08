@@ -1,0 +1,109 @@
+<view class="home-page with-tabbar" style="{{themeStyle}}" aria-hidden="{{!!planPanel}}">
+  <view class="guide-map-shell {{!nativeMap ? 'guide-map-schematic' : ''}}">
+    <map wx:if="{{nativeMap && !weatherDetailOpen && !planPanel}}" class="guide-map" latitude="{{mapCenter.latitude}}" longitude="{{mapCenter.longitude}}" scale="{{mapScale}}" min-scale="14" max-scale="17" markers="{{mapMarkers}}" polyline="{{mapPolyline}}" show-location="{{!!livePosition}}" enable-zoom="true" enable-scroll="true" enable-poi="{{false}}" enable-building="{{false}}" show-scale="true" bindmarkertap="handleHomeMarkerTap" bindregionchange="handleHomeMapRegionChange"></map>
+    <route-atlas id="home-atlas" wx:elif="{{!weatherDetailOpen && !planPanel}}" class="home-schematic" home="{{true}}" live="{{livePosition}}" markers="{{mapMarkers}}" route="{{mapPolyline.length ? mapPolyline[0].points : []}}" bind:markertap="handleHomeMarkerTap" />
+    <view wx:else class="home-map-empty"></view>
+    <view wx:if="{{!nativeMap && !weatherDetailOpen && !planPanel}}" class="home-schematic-heading">
+      <view class="home-schematic-title">{{currentVillageName}}</view>
+      <view class="home-schematic-route">{{selectedRouteName}}</view>
+    </view>
+    <view wx:if="{{nativeMap && !weatherDetailOpen && !planPanel}}" class="map-visual-overlay">
+      <view class="map-overlay-topline"><view class="map-overlay-title">{{currentVillageName}}</view><view class="map-overlay-status"><view class="map-overlay-dot {{livePosition ? 'map-overlay-dot-live' : ''}}"></view>{{locationModeText}}</view></view>
+    </view>
+    <view class="home-weather-pill" bindtap="openWeatherDetail">
+      <text wx:if="{{weather}}">{{weather.weather}} {{weather.temperature}}℃</text>
+      <text wx:elif="{{weatherLoading}}">天气更新中</text>
+      <text wx:else>景区天气</text><text class="home-chevron" aria-hidden="true">›</text>
+    </view>
+    <view class="home-gps" bindtap="startHomeLocation">我的位置</view>
+    <view class="map-bottom-card" bindtap="openRouteMap">
+      <view class="map-bottom-main"><view class="map-bottom-icon">⌖</view><view><view class="map-bottom-title">{{guideStarted ? '继续导览' : '开始导览'}}</view><view class="map-bottom-desc">{{selectedRouteName}} · {{selectedRouteDuration || mapRouteStatus}}</view></view></view>
+      <view class="map-bottom-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="home-quick-row">
+    <view class="home-quick-btn home-quick-primary" bindtap="openAssistant"><view class="quick-symbol">✦</view><view><view class="quick-title">问小景</view><view class="quick-desc">文字与语音问答</view></view></view>
+    <view class="home-quick-btn" bindtap="goDiscover"><view class="quick-symbol">⌕</view><view><view class="quick-title">找附近</view><view class="quick-desc">吃住游购</view></view></view>
+    <view class="home-quick-btn" bindtap="goServices"><view class="quick-symbol">＋</view><view><view class="quick-title">便民服务</view><view class="quick-desc">演出与休息</view></view></view>
+  </view>
+
+  <view class="home-section" wx:if="{{nearbyRecommendations.length}}">
+    <view class="home-section-head"><view><view class="home-section-title">附近值得去</view><view class="home-section-desc">根据距离和游览需要为你推荐</view></view><view class="home-section-more" bindtap="goDiscover">全部 ›</view></view>
+    <scroll-view class="home-recommend-scroll" scroll-x="true" show-scrollbar="false"><view class="home-recommend-row">
+      <view class="home-recommend-card" wx:for="{{nearbyRecommendations}}" wx:key="id" data-id="{{item.id}}" data-type="{{item.placeType}}" bindtap="openMapSpot">
+        <image src="{{item.coverImage}}" mode="aspectFill"></image><view class="home-recommend-body"><view class="home-recommend-name">{{item.name}}</view><view class="home-recommend-meta">{{item.ratingText}}</view></view>
+      </view>
+    </view></scroll-view>
+  </view>
+
+  <view class="home-workflow-card plan-entry" bindtap="openGuidePlan">
+    <view class="plan-entry-icon">人</view><view class="plan-entry-copy"><view class="workflow-title">兴趣与游览方式</view><view class="home-section-desc">当前：{{currentRoleName}} · {{selectedRouteName}}</view></view><view class="home-section-more">›</view>
+  </view>
+</view>
+
+<view wx:if="{{planPanel}}" class="plan-mask" bindtap="closeGuidePlan">
+  <view class="plan-backdrop" catchtouchmove="blockPlanScroll"></view>
+  <view class="plan-sheet" role="dialog" aria-modal="true" aria-label="游览方案" catchtap="stopPlanTap">
+    <view class="plan-head" catchtouchmove="blockPlanScroll">
+      <button wx:if="{{planPanel !== 'summary'}}" class="home-button plan-icon-button" data-panel="summary" bindtap="showPlanPanel" aria-label="返回游览方案">‹</button>
+      <view class="plan-title">{{planPanel === 'summary' ? '游览方案' : (planPanel === 'role' ? '选择游览方式' : '选择导览路线')}}</view>
+      <button class="home-button plan-icon-button" bindtap="closeGuidePlan" aria-label="关闭游览方案">×</button>
+    </view>
+    <view wx:if="{{planPanel === 'summary'}}" class="plan-summary" catchtouchmove="blockPlanScroll">
+      <button class="home-button plan-summary-row" data-panel="role" bindtap="showPlanPanel">
+        <text>游览方式</text><text class="plan-value">{{draftRoleName}}</text><text class="home-chevron" aria-hidden="true">›</text>
+      </button>
+      <button class="home-button plan-summary-row" data-panel="route" bindtap="showPlanPanel">
+        <text>导览路线</text><text class="plan-value">{{draftRouteName}}</text><text class="home-chevron" aria-hidden="true">›</text>
+      </button>
+      <button class="home-button home-primary plan-apply" bindtap="applyGuidePlan">应用方案</button>
+    </view>
+    <scroll-view wx:else class="plan-options {{planPanel === 'route' ? 'plan-options-routes' : ''}}" scroll-y="true" show-scrollbar="false">
+      <block wx:if="{{planPanel === 'role'}}">
+        <button wx:for="{{homeRoleOptions}}" wx:key="id" class="home-button plan-option {{draftRoleId === item.id ? 'plan-selected' : ''}}" data-id="{{item.id}}" bindtap="selectHomeRole" aria-pressed="{{draftRoleId === item.id}}">
+          <view class="plan-option-copy"><view>{{item.label}}</view><view class="plan-option-desc">{{item.desc}}</view></view>
+          <text wx:if="{{draftRoleId === item.id}}" aria-hidden="true">✓</text>
+        </button>
+      </block>
+      <block wx:else>
+        <button wx:for="{{routeOptions}}" wx:key="id" class="home-button plan-option {{draftRouteId === item.id ? 'plan-selected' : ''}}" data-id="{{item.id}}" bindtap="selectHomeRoute" aria-pressed="{{draftRouteId === item.id}}">
+          <view class="plan-option-copy"><view>{{item.name}}</view><view class="plan-option-desc">{{item.duration}} · {{item.fitFor}}</view></view>
+          <text wx:if="{{draftRouteId === item.id}}" aria-hidden="true">✓</text>
+        </button>
+      </block>
+    </scroll-view>
+  </view>
+</view>
+
+
+<view class="weather-modal-mask" wx:if="{{weatherDetailOpen}}" bindtap="closeWeatherDetail">
+  <view class="weather-modal" catchtap="stopWeatherModalTap">
+    <view class="weather-modal-handle"></view>
+    <view class="weather-modal-head">
+      <view><view class="weather-modal-title">景区天气详情</view><view class="weather-modal-subtitle">历史记录 · 今天 · 未来预报</view></view>
+      <view class="weather-modal-close" bindtap="closeWeatherDetail">×</view>
+    </view>
+
+    <view class="weather-detail-hero {{weather.themeClass}}" wx:if="{{weather}}">
+      <view class="weather-detail-top"><view><view class="weather-detail-city">{{weather.city}} · {{weather.weather}}</view><view class="weather-detail-temp">{{weather.temperature}}<text>℃</text></view></view><view class="weather-detail-icon">{{weather.icon}}</view></view>
+      <view class="weather-detail-range">今日 {{weather.temperatureRange}} · 湿度 {{weather.humidity || '--'}}% · {{weather.windDirection || '--'}}风{{weather.windPower || '--'}}级</view>
+      <view class="weather-detail-alert" wx:if="{{weather.alert}}">{{weather.alert}}</view>
+      <view class="weather-detail-source">{{weather.sourceLabel}} · {{weather.reportTimeLabel}}</view>
+    </view>
+
+    <view wx:if="{{!weather && weatherUnavailable}}" class="weather-advice-panel">暂时无法获取景区天气，可稍后刷新。</view>
+    <view class="weather-section-title">近期天气</view>
+    <scroll-view class="weather-days-scroll" scroll-x="true" show-scrollbar="false">
+      <view class="weather-days-row">
+        <view class="weather-day-card history" wx:for="{{weatherHistory}}" wx:key="date"><view class="weather-day-label">{{item.label}}</view><view class="weather-day-badge">已保存</view><view class="weather-day-icon">{{item.icon}}</view><view class="weather-day-name">{{item.weather}}</view><view class="weather-day-temp">{{item.temperatureRange}}</view></view>
+        <view class="weather-day-empty" wx:if="{{!weatherHistory.length}}"><view>历史天气</view><text>暂无历史记录，之后每天查看时会自动保存</text></view>
+        <view class="weather-day-card" wx:for="{{weather.forecastItems}}" wx:key="date"><view class="weather-day-label">{{item.label}}</view><view class="weather-day-icon">{{item.icon}}</view><view class="weather-day-name">{{item.weather}}</view><view class="weather-day-temp">{{item.temperatureRange}}</view></view>
+      </view>
+    </scroll-view>
+
+    <view class="weather-advice-panel" wx:if="{{weather}}"><view class="weather-advice-panel-title">小景出行建议</view><view>{{weather.advice}}</view></view>
+    <view class="weather-modal-actions"><button class="weather-refresh-btn" bindtap="refreshWeather">刷新天气</button><button class="weather-assistant-btn" bindtap="askWeatherAdvice">让小景规划路线</button></view>
+  </view>
+</view>
+

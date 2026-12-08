@@ -1,0 +1,83 @@
+<view class="workbench">
+  <page-back />
+  <view wx:if="{{accessState !== 'allowed'}}" class="panel" role="alert">
+    <view class="title">小景形象管理</view><view class="hint">{{accessText}}</view>
+    <button wx:if="{{accessState === 'unavailable'}}" bindtap="retryAccess">重新验证</button>
+    <button bindtap="goProfile">返回我的</button>
+  </view>
+  <block wx:if="{{accessState === 'allowed' && isAdmin}}">
+  <view class="eyebrow">景区运营管理 · 小景形象</view>
+  <view class="title">小景形象管理</view>
+  <view class="intro">当前使用：{{activeName}}。应用后只更新当前设备中的小景形象。</view>
+  <view class="tabs"><button wx:for="{{tabs}}" wx:key="id" class="tab {{tab === item.id ? 'selected' : ''}}" data-tab="{{item.id}}" bindtap="switchTab">{{item.name}}</button></view>
+  <view class="error" wx:if="{{error}}">{{error}}<button size="mini" bindtap="reloadWorkspace" disabled="{{busy}}">重新加载</button></view>
+  <view class="panel" wx:if="{{tab === 'appearance'}}">
+    <view class="stage" style="background:{{backgroundColor}}">
+      <image class="person" src="{{previewImage}}" aria-label="{{draft.name}}形象预览" style="{{previewStyle}}" mode="aspectFit" binderror="previewError" />
+      <view class="stage-label">{{capability}}</view>
+    </view>
+    <view class="section">选择形象</view>
+    <view class="buttons"><button bindtap="chooseTemplate" disabled="{{busy}}">内置小景</button><button bindtap="importImage" disabled="{{busy}}">从相册导入</button></view>
+    <view class="hint">导入图片仅保存在当前设备，应用前会先生成预览。</view>
+    <label class="label">形象名称<input value="{{draft.name}}" maxlength="24" bindinput="changeName" disabled="{{busy}}" /></label>
+    <view class="section section-small">预览背景</view>
+    <view class="backgrounds"><button wx:for="{{backgroundOptions}}" wx:key="id" class="{{draft.background === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="chooseBackground" disabled="{{busy}}">{{item.name}}</button></view>
+    <view wx:if="{{draft.kind === 'image'}}">
+      <view class="section section-small">画面调整</view>
+      <view class="hint">{{imageInfo}}。调整大小和位置，确保人物完整显示。</view>
+      <label class="label">大小 {{draft.scale}}<slider min="50" max="150" value="{{draft.scale * 100}}" data-key="scale" bindchange="changeTransform" disabled="{{busy}}" /></label>
+      <label class="label">水平位置<slider min="-25" max="25" value="{{draft.offsetX * 100}}" data-key="offsetX" bindchange="changeTransform" disabled="{{busy}}" /></label>
+      <label class="label">垂直位置<slider min="-25" max="25" value="{{draft.offsetY * 100}}" data-key="offsetY" bindchange="changeTransform" disabled="{{busy}}" /></label>
+      <label class="label">倾斜 {{draft.rotation}}°<slider min="-15" max="15" value="{{draft.rotation}}" data-key="rotation" bindchange="changeTransform" disabled="{{busy}}" /></label>
+      <view class="row"><text>左右镜像</text><switch checked="{{draft.mirror}}" bindchange="toggleMirror" disabled="{{busy}}" /></view>
+      <view class="advanced-toggle" bindtap="toggleAdvanced">{{showAdvanced ? '收起高级图像处理' : '展开高级图像处理'}}<text>{{showAdvanced ? '⌃' : '⌄'}}</text></view>
+      <view wx:if="{{showAdvanced}}">
+        <view class="row"><text>背景处理</text><switch checked="{{removeBackground}}" bindchange="toggleCutout" disabled="{{busy}}" /></view>
+        <view class="hint">适合纯色背景图片。复杂背景建议先使用图片工具处理。</view>
+        <slider wx:if="{{removeBackground}}" aria-label="背景颜色容差" min="0" max="80" value="{{tolerance}}" bindchange="changeTolerance" disabled="{{busy}}" />
+      </view>
+      <view class="buttons"><button bindtap="resetFraming" disabled="{{busy}}">重置取景</button><button bindtap="prepareImage" disabled="{{busy}}">整理并另存新图</button></view>
+    </view>
+  </view>
+
+  <view class="panel" wx:if="{{tab === 'voice'}}">
+    <view class="section">声音与讲解</view>
+    <view class="hint">{{globallyMuted ? '当前语音已关闭，试听前请先开启。' : '试听将使用当前音色和语速。'}}</view>
+    <button wx:if="{{globallyMuted}}" bindtap="enableVoicePreview" disabled="{{busy}}">开启语音并试听</button>
+    <picker range="{{voiceLabels}}" value="{{voiceIndex}}" bindchange="changeVoice" disabled="{{busy}}"><view class="picker">音色：{{voiceLabels[voiceIndex]}} · 点击选择</view></picker>
+    <label class="label">语速 {{draft.speed}}<slider min="5" max="15" value="{{draft.speed * 10}}" bindchange="changeSpeed" disabled="{{busy}}" /></label>
+    <view class="buttons"><button class="{{draft.mode === 'realtime' ? 'selected' : ''}}" data-mode="realtime" bindtap="selectMode">实时问答</button><button class="{{draft.mode === 'narration' ? 'selected' : ''}}" data-mode="narration" bindtap="selectMode">预设讲解</button></view>
+    <view class="hint">选择实时问答或预设讲解，再试听当前设置。</view>
+    <view class="row"><text>允许打断讲解</text><switch aria-label="允许打断讲解" checked="{{draft.allowInterrupt}}" bindchange="toggleInterrupt" disabled="{{busy}}" /></view>
+    <view class="row"><text>内置人物轻动作</text><switch aria-label="内置人物轻动作" checked="{{draft.motionEnabled}}" bindchange="toggleMotion" disabled="{{busy || draft.kind === 'image'}}" /></view>
+    <view class="hint">内置小景提供基础状态动画，自定义图片保持静态展示。</view>
+    <view class="buttons"><button class="primary" bindtap="playPreview" disabled="{{busy}}">{{draft.mode === 'narration' ? '播放预设讲解' : '试听当前音色'}}</button><button bindtap="openRealtime" disabled="{{busy}}">查看问答效果</button></view>
+    <view class="playback">{{playbackLabel}}</view>
+    <view class="error" wx:if="{{voiceError}}" role="alert">{{voiceError}}<button wx:if="{{!globallyMuted}}" size="mini" bindtap="playPreview" disabled="{{busy}}">重新试听</button></view>
+    <view class="advanced-toggle" bindtap="toggleVoiceDetails">{{showVoiceDetails ? '收起讲解设置' : '展开讲解设置'}}<text>{{showVoiceDetails ? '⌃' : '⌄'}}</text></view>
+    <view wx:if="{{showVoiceDetails}}">
+      <textarea class="script" aria-label="试听文本或完整讲稿" value="{{draft.script}}" maxlength="5000" bindinput="changeScript" disabled="{{busy}}" placeholder="输入试听文本或完整讲稿，最多5000字" />
+      <view class="hint">讲解按句播放，需要时可暂停或继续。</view>
+      <view class="subtitle">{{playback.text}}</view>
+      <view class="buttons"><button bindtap="pausePreview">暂停</button><button bindtap="resumePreview">继续</button><button bindtap="interruptPreview">打断</button><button bindtap="stopPreview">停止</button></view>
+    </view>
+  </view>
+
+  <view class="panel" wx:if="{{tab === 'preview'}}">
+    <view class="section">游客端效果预览</view>
+    <view class="stage" style="background:{{backgroundColor}}">
+      <image class="person" src="{{previewImage}}" aria-label="{{draft.name}}预览" style="{{previewStyle}}" mode="aspectFit" binderror="previewError" />
+      <view class="stage-label">{{capability}}</view>
+    </view>
+    <view class="hint">预览当前设备的形象和背景设置。进入问答页可查看实际使用效果。</view>
+    <button bindtap="openRealtime">查看问答效果</button>
+  </view>
+  <view class="panel" wx:if="{{tab === 'versions'}}">
+    <view class="section">历史配置</view><view class="hint">保留最近 8 个配置版本，可恢复已保存的形象和声音设置。</view>
+    <view wx:if="{{!history.length}}" class="check">尚无历史版本，首次应用时会保留原配置。</view>
+    <view class="version" wx:for="{{history}}" wx:key="id"><view><view>{{item.name}}</view><view class="hint">{{item.dateLabel}}</view></view><button size="mini" data-id="{{item.id}}" bindtap="rollback" disabled="{{busy}}">恢复</button></view>
+  </view>
+  <view class="footer"><view class="hint">{{busy ? '处理中，请稍候' : dirty ? '有未保存修改' : '当前配置已保存'}}</view><view class="buttons"><button bindtap="saveDraft" disabled="{{busy}}">保存草稿</button><button class="primary" bindtap="applyProfile" disabled="{{busy}}">应用当前配置</button></view></view>
+  <canvas id="avatarCanvas" type="2d" class="processing-canvas" style="width:768px;height:768px;" />
+  </block>
+</view>

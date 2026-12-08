@@ -1,0 +1,133 @@
+<view class="container with-tabbar story-page" style="{{themeStyle}}">
+  <page-nav trail="首页 / 导览" title="导览总览" desc="选择一条主题路线，边走边看。"></page-nav>
+
+  <view class="card intro-card story-hero">
+    <view class="section-title">{{currentVillage.name}}路线入口</view>
+    <view class="section-desc">选择路线后，可查看地图、点位和讲解。</view>
+    <view class="guide-tools">
+      <input class="guide-search" placeholder="搜索点位，例如：古戏楼 / 牌坊 / 卫生间" value="{{searchValue}}" bindinput="onSearchInput" />
+      <view class="guide-assistant" bindtap="startRoute">进入地图</view>
+    </view>
+    <view class="guide-stat-row">
+      <view class="guide-stat-chip">路线 {{displayLineCount}}</view>
+      <view class="guide-stat-chip">景区 {{displayVillageCount}}</view>
+      <view class="guide-stat-chip">点位 {{displaySpotCount}}</view>
+    </view>
+  </view>
+
+  <view class="card intro-card progress-card">
+    <view class="section-head">
+      <view class="section-title">我的游览进度</view>
+      <view class="section-desc">每到访一个点位，点"打卡"记录你的足迹。</view>
+    </view>
+    <view class="progress-row">
+      <view class="progress-info">
+        <view class="progress-count">{{villageCheckinCount}} / {{totalSpotCount}} 个点位</view>
+        <view class="progress-hint">完成度 {{villageProgressPercent}}%</view>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{villageProgressPercent}}%;"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card intro-card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">当前景区</view>
+        <view class="section-desc">集中查看当前景区的精选路线与核心点位。</view>
+      </view>
+    </view>
+    <view class="guide-village-hero">
+      <view class="guide-village-card">
+        <image class="guide-village-image" src="{{currentVillage.coverImage}}" mode="aspectFill"></image>
+        <view class="guide-village-overlay"></view>
+        <view class="guide-village-content">
+          <view class="guide-village-name">{{currentVillage.name}}</view>
+          <view class="guide-village-theme">{{currentVillage.theme}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card intro-card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">路线总览</view>
+        <view class="section-desc">点击路线卡片，查看对应地图与点位。</view>
+      </view>
+    </view>
+    <view class="route-board">
+      <view
+        class="route-board-card {{activeStoryId === item.id ? 'route-board-card-active' : ''}}"
+        wx:for="{{storyLines}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="changeStory"
+      >
+        <view class="route-board-top">
+          <view class="route-board-name">{{item.name}}</view>
+          <view class="route-board-tag">{{item.duration}}</view>
+        </view>
+        <view class="route-board-meta">{{item.fitFor}}</view>
+        <view class="route-board-desc">{{item.core}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="story-grid">
+    <view class="card story-note">
+      <view class="section-title">当前路线分段</view>
+      <view class="map-route-strip">
+        <block wx:for="{{routeSegments}}" wx:key="*this">
+          <view class="map-route-segment">
+            <view class="map-route-pin {{index === 0 ? 'map-route-pin-active' : ''}}"></view>
+            <view class="map-route-node {{index === 0 ? 'map-route-node-active' : ''}}">{{item}}</view>
+            <view class="map-route-desc">{{index === 0 ? '从这里开始' : '继续推进'}}</view>
+          </view>
+          <view class="map-route-line" wx:if="{{index !== routeSegments.length - 1}}"></view>
+        </block>
+      </view>
+    </view>
+    <view class="card story-note">
+      <view class="section-title">路线适合谁</view>
+      <view class="line-name">{{activeLine.name}}</view>
+      <view class="line-meta">{{activeLine.fitFor}}</view>
+      <view class="line-core">{{activeLine.core}}</view>
+      <view class="line-gains">
+        <text class="tag" wx:for="{{activeLine.gains}}" wx:key="*this">{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card intro-card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">点位入口</view>
+        <view class="section-desc">点击卡片查看点位详情和讲解。</view>
+      </view>
+      <view class="section-link" bindtap="startRoute">看整条路线</view>
+    </view>
+    <scroll-view class="story-spot-scroll" scroll-x="true" show-scrollbar="false">
+      <view class="story-spot-row">
+        <view class="story-spot-card {{item.checkedIn ? 'spot-checked' : ''}}" wx:for="{{visibleSpots}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+          <image class="story-spot-image" src="{{item.coverImage}}" mode="aspectFill"></image>
+          <view class="spot-checkin-tag" wx:if="{{item.checkedIn}}">已打卡</view>
+          <view class="story-spot-body">
+            <view class="spot-topline">
+              <view class="spot-name">{{item.name}}</view>
+              <view class="spot-village">{{item.type}}</view>
+            </view>
+            <view class="spot-meta">{{item.duration}}</view>
+            <view class="spot-intro">{{item.storyValue}}</view>
+            <view class="spot-action-row">
+              <view class="spot-arrow">进入点位详情</view>
+              <view class="spot-checkin-btn" catchtap="toggleCheckin" data-id="{{item.id}}" data-name="{{item.name}}">{{item.checkedIn ? '已打卡' : '打卡'}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+<ai-float scene="guide" />

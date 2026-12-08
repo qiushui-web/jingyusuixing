@@ -1,0 +1,122 @@
+<view class="container with-tabbar task-page" style="{{themeStyle}}">
+  <page-nav trail="首页 / 任务" title="任务总览" desc="领取任务包，到现场做观察，完成后查看成果。"></page-nav>
+
+  <view class="card intro-card task-hero">
+    <view class="section-title">{{currentVillageName}}互动任务</view>
+    <view class="section-desc">沿着 {{currentVillageName}} 的路线完成观察任务，记录游览进度。</view>
+    <view class="progress-box">
+      <view class="progress-title">当前任务进度</view>
+      <view class="progress-value">{{progressText}}</view>
+      <view class="progress-bar" wx:if="{{progressPercent > 0}}">
+        <view class="progress-bar-fill" style="width: {{progressPercent}}%"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card explorer-card" wx:if="{{explorerInfo}}">
+    <view class="explorer-top">
+      <view class="explorer-level">
+        <view class="explorer-label">{{explorerInfo.levelName}}</view>
+        <view class="explorer-exp">经验值 {{explorerInfo.totalExp}}</view>
+      </view>
+      <view class="explorer-next" wx:if="{{explorerInfo.nextLevelName !== '已满级'}}">
+        下一级：{{explorerInfo.nextLevelName}}
+      </view>
+      <view class="explorer-next" wx:else>已满级</view>
+    </view>
+    <view class="explorer-bar">
+      <view class="explorer-bar-fill" style="width: {{explorerInfo.progress}}%"></view>
+    </view>
+  </view>
+
+  <view class="card stamp-card" wx:if="{{stampSummary}}">
+    <view class="stamp-header">
+      <view class="section-title">集章册</view>
+      <view class="stamp-count">{{stampSummary.collected}}/{{stampSummary.total}}</view>
+    </view>
+    <view class="stamp-grid">
+      <view class="stamp-item {{item.collected ? 'stamp-collected' : 'stamp-locked'}}" wx:for="{{stampSummary.stamps}}" wx:key="stampId">
+        <view class="stamp-icon">{{item.collected ? '🎖' : '🔒'}}</view>
+        <view class="stamp-name">{{item.name}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card social-proof-card" wx:if="{{socialProof}}">
+    <view class="social-proof-text">{{socialProof.message}}</view>
+    <view class="social-proof-sub">本周 {{socialProof.thisWeek}} 人正在探索</view>
+  </view>
+
+  <view class="card intro-card">
+    <view class="section-head">
+      <view>
+        <view class="section-title">任务包入口</view>
+        <view class="section-desc">选一个任务包，到现场边走边看，完成后更新进度。</view>
+      </view>
+    </view>
+    <view class="empty-state" wx:if="{{!taskPackages.length}}">
+      <view class="empty-icon">📋</view>
+      <view class="empty-title">暂无可用任务</view>
+      <view class="empty-desc">任务包将在导览开始后出现，请先选择一条路线</view>
+    </view>
+    <view class="package-grid" wx:if="{{taskPackages.length}}">
+      <view class="package-card {{activePackageId === item.id ? 'package-card-active' : ''}}" wx:for="{{taskPackages}}" wx:key="id" data-id="{{item.id}}" bindtap="switchPackage">
+        <view class="package-top">
+          <view class="package-name">{{item.name}}</view>
+          <view class="package-tag">{{item.fitFor}}</view>
+        </view>
+        <view class="package-desc">{{item.value}}</view>
+        <view class="package-difficulty" wx:if="{{item.difficulty}}">
+          <view class="difficulty-dot {{item.difficulty === 'easy' ? 'diff-easy' : item.difficulty === 'medium' ? 'diff-medium' : 'diff-hard'}}"></view>
+          <text class="difficulty-text">{{item.difficulty === 'easy' ? '轻松' : item.difficulty === 'medium' ? '进阶' : '挑战'}}</text>
+        </view>
+        <view class="package-link" data-id="{{item.id}}" catchtap="openTaskDetail">进入任务详情</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card intro-card">
+    <view class="section-title">当前任务清单</view>
+    <view class="section-desc">点击即可打勾，实时展示任务完成进度。</view>
+    <view class="task-mini-list">
+      <view
+        class="task-mini-item {{item.done ? 'task-mini-item-done' : ''}}"
+        wx:for="{{currentTaskStates}}"
+        wx:key="id"
+        data-package-id="{{item.packageId}}"
+        data-index="{{item.index}}"
+        bindtap="toggleTask"
+      >
+        <view class="task-mini-icon">{{item.done ? '✓' : index + 1}}</view>
+        <view class="task-mini-body">
+          <view class="task-mini-name">{{item.name}}</view>
+          <view class="task-mini-desc" wx:if="{{item.description}}">{{item.description}}</view>
+        </view>
+        <view class="task-mini-diff {{item.difficulty === 'easy' ? 'diff-easy' : item.difficulty === 'medium' ? 'diff-medium' : 'diff-hard'}}" wx:if="{{item.difficulty}}">
+          {{item.difficulty === 'easy' ? '轻' : item.difficulty === 'medium' ? '中' : '难'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card intro-card">
+    <view class="section-title">任务推进记录</view>
+    <view class="guide-step-list">
+      <view class="guide-step-item" wx:for="{{taskLog}}" wx:key="id">
+        <view class="guide-step-index">{{index + 1}}</view>
+        <view>
+          <view class="guide-step-title">{{item.title}}</view>
+          <view class="guide-step-desc">{{item.status}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="link-grid">
+    <view class="link-card" wx:for="{{quickLinks}}" wx:key="id" data-url="{{item.target}}" bindtap="openQuickLink">
+      <view class="link-title">{{item.title}}</view>
+      <view class="link-desc">直接进入</view>
+    </view>
+  </view>
+</view>
+<ai-float />

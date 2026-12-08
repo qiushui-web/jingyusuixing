@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dff4ff"/><stop offset="1" stop-color="#f8fcff"/></linearGradient><linearGradient id="lake" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#68c6df"/><stop offset="1" stop-color="#1686d9"/></linearGradient></defs>
+  <rect width="960" height="600" fill="url(#sky)"/><circle cx="770" cy="118" r="54" fill="#ffd88a" opacity=".8"/>
+  <path d="M0 390L155 215 280 350 420 170 575 344 710 235 960 390V600H0Z" fill="#8bc3b4"/><path d="M0 425L180 300 335 420 520 275 690 410 820 310 960 425V600H0Z" fill="#4d9f91"/>
+  <path d="M0 445C180 410 310 480 475 442S760 405 960 455V600H0Z" fill="url(#lake)" opacity=".88"/>
+  <g fill="#0d5f98"><rect x="455" y="242" width="18" height="145" rx="9"/><circle cx="464" cy="216" r="29"/><path d="M405 287Q464 238 523 287L504 376H424Z"/></g>
+  <g fill="#fff" opacity=".92"><path d="M168 404h214l-22 18H190z"/><path d="M222 361h106l38 43H184z"/><rect x="223" y="386" width="106" height="37"/></g>
+  <text x="46" y="70" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="30" font-weight="700" fill="#173f5d">无锡灵山圣境 · 智慧导览示意图</text>
+  <text x="48" y="108" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="20" fill="#5f7b8d">非景区实景照片 · 依据比赛资料构建内容结构</text>
+</svg>

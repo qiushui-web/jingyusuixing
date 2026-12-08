@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6fbfe"/><stop offset="1" stop-color="#dceffc"/></linearGradient></defs><rect width="960" height="600" fill="url(#bg)"/>
+  <g stroke="#1686d9" stroke-width="14" fill="#fff"><path d="M210 445h540L704 282H256Z"/><path d="M282 282h396L625 198H335Z"/><path d="M375 198h210L535 126H425Z"/><path d="M480 68v58"/><path d="M300 445V310M405 445V294M555 445V294M660 445V310"/></g>
+  <g fill="#39a8c8"><circle cx="350" cy="355" r="24"/><circle cx="480" cy="345" r="24"/><circle cx="610" cy="355" r="24"/></g><path d="M0 520Q240 450 480 520T960 520V600H0Z" fill="#8dd3de"/>
+  <text x="48" y="72" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="30" font-weight="700" fill="#173f5d">建筑与艺术资料示意</text><text x="48" y="110" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="20" fill="#5f7b8d">用于知识卡与路线原型，不代表具体建筑实景</text>
+</svg>

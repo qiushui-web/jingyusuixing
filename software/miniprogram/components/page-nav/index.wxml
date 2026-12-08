@@ -1,0 +1,11 @@
+<view class="page-nav">
+  <view class="page-nav-main">
+    <view class="page-nav-trail">{{trail}}</view>
+    <view class="page-nav-title">{{title}}</view>
+    <view class="page-nav-desc" wx:if="{{desc}}">{{desc}}</view>
+  </view>
+  <view class="page-nav-actions">
+    <view class="nav-chip nav-chip-back" bindtap="goBack">←</view>
+    <view class="nav-chip nav-chip-home" bindtap="goHome">⌂</view>
+  </view>
+</view>

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "选择身份",
+  "usingComponents": {
+    "ai-float": "/components/ai-float/index",
+    "page-back": "/components/page-back/index"
+  }
+}

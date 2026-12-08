@@ -1,0 +1,57 @@
+<view class="model-page">
+  <page-back />
+  <view class="model-hero">
+    <view><view class="hero-kicker">景区运营管理</view><view class="hero-title">智能服务配置</view><view class="hero-desc">管理小景回答服务的运行模式和连接状态。</view></view>
+    <view class="hero-status {{configured ? 'hero-status-on' : ''}}">{{configured ? '智能服务已连接' : '智能服务待连接'}}</view>
+  </view>
+
+  <view class="state-card" wx:if="{{loading}}">正在读取当前运行配置…</view>
+  <view class="state-card state-error" wx:elif="{{error}}"><view class="state-title">{{accessDenied ? '智能服务配置权限不足' : '模型服务暂不可用'}}</view><view>{{error}}</view><button bindtap="loadConfig">重新检查</button></view>
+
+  <block wx:else>
+    <view class="section-card" wx:if="{{showAdvanced}}">
+      <view class="section-head"><view><view class="section-kicker">基础设置</view><view class="section-title">运行模式</view></view><view class="version-tag">{{config.configVersion || '默认配置'}}</view></view>
+      <view class="preset-grid">
+        <view class="preset-item {{config.preset === item.id ? 'preset-active' : ''}}" wx:for="{{presetOptions}}" wx:key="id" data-preset="{{item.id}}" bindtap="selectPreset"><view class="preset-title">{{item.label}}</view><view class="preset-desc">{{item.desc}}</view></view>
+      </view>
+    </view>
+
+    <view class="advanced-toggle model-advanced-toggle" bindtap="toggleAdvanced">{{showAdvanced ? '收起高级配置' : '展开高级配置'}}<text>{{showAdvanced ? '⌃' : '⌄'}}</text></view>
+
+    <view class="section-card" wx:if="{{showAdvanced}}">
+      <view class="section-head"><view><view class="section-kicker">高级配置</view><view class="section-title">知识检索</view></view></view>
+      <view class="param-row" wx:for="{{retrievalRows}}" wx:key="key"><view class="param-top"><text>{{item.label}}</text><text>{{item.value}}{{item.unit}}</text></view><slider value="{{item.value}}" min="{{item.min}}" max="{{item.max}}" step="{{item.step}}" activeColor="#1686d9" backgroundColor="#dceaf4" data-key="{{item.key}}" bindchange="changeParam" /></view>
+      <view class="toggle-row"><view><view>问题改写</view><text>补全省略信息后再检索</text></view><switch checked="{{config.queryRewriteEnabled}}" color="#1686d9" data-key="queryRewriteEnabled" bindchange="changeToggle" /></view>
+      <view class="toggle-row"><view><view>相关度排序</view><text>优先选用与游客问题更相关的资料</text></view><switch checked="{{config.rerankEnabled}}" color="#1686d9" data-key="rerankEnabled" bindchange="changeToggle" /></view>
+    </view>
+
+    <view class="section-card" wx:if="{{showAdvanced}}">
+      <view class="section-head"><view><view class="section-kicker">回答策略</view><view class="section-title">协同与生成</view></view></view>
+      <view class="sub-title">协同处理策略</view>
+      <view class="param-row" wx:for="{{agentRows}}" wx:key="key"><view class="param-top"><text>{{item.label}}</text><text>{{item.value}}{{item.unit}}</text></view><slider value="{{item.value}}" min="{{item.min}}" max="{{item.max}}" step="{{item.step}}" activeColor="#1686d9" backgroundColor="#dceaf4" data-key="{{item.key}}" bindchange="changeParam" /></view>
+      <view class="sub-title">回答参数</view>
+      <view class="param-row" wx:for="{{generationRows}}" wx:key="key"><view class="param-top"><text>{{item.label}}</text><text>{{item.value}}{{item.unit}}</text></view><slider value="{{item.value}}" min="{{item.min}}" max="{{item.max}}" step="{{item.step}}" activeColor="#1686d9" backgroundColor="#dceaf4" data-key="{{item.key}}" bindchange="changeParam" /></view>
+      <view class="toggle-row"><view><view>答案核验</view><text>复杂问题完成后检查依据一致性</text></view><switch checked="{{config.verifierEnabled}}" color="#1686d9" data-key="verifierEnabled" bindchange="changeToggle" /></view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-head"><view><view class="section-kicker">服务连接</view><view class="section-title">模型服务</view></view><view class="secondary-action" bindtap="probeModels">{{probing ? '检测中…' : '检查连接'}}</view></view>
+      <view class="model-row" wx:for="{{modelRows}}" wx:key="key"><view class="model-label">{{item.label}}</view><input value="{{item.value}}" data-key="{{item.key}}" bindblur="changeModel" /></view>
+      <view class="health-list" wx:if="{{healthChecks.length}}"><view class="health-item {{item.ok ? 'health-ok' : 'health-fail'}}" wx:for="{{healthChecks}}" wx:key="type"><view><text>{{item.label}}</text><text>{{item.model}}</text></view><view>{{item.statusText}} · {{item.durationMs}}ms</view></view></view>
+    </view>
+
+    <view class="section-card" wx:if="{{showAdvanced}}">
+      <view class="section-head"><view><view class="section-kicker">诊断</view><view class="section-title">问答测试</view></view></view>
+      <textarea class="test-input" value="{{testQuestion}}" maxlength="300" bindinput="onTestQuestionInput" />
+      <button class="test-button" loading="{{testing}}" bindtap="runTestQuestion">检查问答效果</button>
+      <view class="test-result" wx:if="{{testResult}}"><view class="test-reply">{{testResult.reply}}</view><view class="source-count">命中 {{testResult.sourceCount}} 条知识来源</view><view class="waterfall-row" wx:for="{{testResult.stages}}" wx:key="label"><view class="waterfall-top"><text>{{item.label}}</text><text>{{item.value}}ms</text></view><view class="waterfall-track"><view style="width: {{item.width}}%;"></view></view></view></view>
+    </view>
+
+    <view class="section-card" wx:if="{{showAdvanced && versions.length}}">
+      <view class="section-head"><view><view class="section-kicker">历史记录</view><view class="section-title">配置版本</view></view></view>
+      <view class="version-row" wx:for="{{versions}}" wx:key="_id"><view><view>{{item.version}}</view><text>{{item.timeText}} · {{item.statusText}}</text></view><view class="rollback" wx:if="{{item.status !== 'published'}}" data-id="{{item._id}}" bindtap="rollbackConfig">恢复</view></view>
+    </view>
+
+    <view class="publish-bar"><view><view>发布后用于新的游客咨询</view><text>仅管理员可修改，发布前会检查服务状态</text></view><button loading="{{saving}}" bindtap="publishConfig">检测并发布</button></view>
+  </block>
+</view>

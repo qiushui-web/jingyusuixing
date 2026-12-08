@@ -1,0 +1,27 @@
+<view class="container sub-page" wx:if="{{taskPackage}}">
+  <page-nav trail="首页 / 任务 / 任务详情" title="{{taskPackage.name}}" desc="要做什么、怎么做、做完去哪看结果，一页讲清。"></page-nav>
+
+  <view class="page-head">
+    <view class="page-title">{{taskPackage.name}}</view>
+    <view class="page-desc">{{taskPackage.value}}</view>
+  </view>
+
+  <view class="plain-card">
+    <view class="card-title">适合人群</view>
+    <view class="card-desc">{{taskPackage.fitFor}}</view>
+  </view>
+
+  <view class="plain-card">
+    <view class="card-title">任务清单</view>
+    <view class="task-row" wx:for="{{taskStates}}" wx:key="id" data-index="{{index}}" bindtap="toggleTask">
+      <view class="task-check {{item.done ? 'task-check-done' : ''}}">{{item.done ? '已' : index + 1}}</view>
+      <view class="task-name">{{item.name}}</view>
+      <view class="task-status">{{item.done ? '已完成' : '待执行'}}</view>
+    </view>
+  </view>
+
+  <view class="action-row">
+    <view class="action-button" bindtap="startExecute">进入执行页</view>
+  </view>
+</view>
+<ai-float scene="guide" />

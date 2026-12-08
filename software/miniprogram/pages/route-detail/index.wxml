@@ -1,0 +1,322 @@
+<view class="container sub-page {{immersiveMode ? 'immersive-route-page' : ''}}" wx:if="{{route}}">
+  <page-nav wx:if="{{!immersiveMode}}" trail="首页 / 导览" title="{{route.name}}" desc="看地图、到点听讲解；需要调整路线时随时问小景。"></page-nav>
+
+  <view class="live-guide-shell" wx:if="{{immersiveMode}}">
+    <view class="live-guide-map finclip-live-map">
+      <map wx:if="{{nativeMap}}"
+      id="route-guide-map"
+      class="live-guide-map"
+      latitude="{{mapLatitude}}"
+      longitude="{{mapLongitude}}"
+      scale="{{mapScale}}"
+      min-scale="14"
+      max-scale="16"
+      markers="{{mapMarkers}}"
+      polygons="{{mapPolygons}}"
+      polyline="{{mapPolylines}}"
+      show-location="{{!!livePosition}}"
+      show-scale="true"
+      show-compass="{{false}}"
+      enable-zoom="true"
+      enable-scroll="true"
+      enable-rotate="{{false}}"
+      enable-traffic="{{false}}"
+      enable-poi="{{false}}"
+      enable-building="{{false}}"
+      bindmarkertap="handleMarkerTap"
+      bindregionchange="handleMapRegionChange"
+    ></map>
+      <route-atlas live="{{livePosition}}" wx:else id="route-atlas" markers="{{mapMarkers}}" stops="{{allDisplayMapPoints}}" route="{{mapPolylines.length ? mapPolylines[0].points : []}}" focus="{{atlasFocus}}" bind:pan="stopRoutePreview" bind:markertap="handleMarkerTap" />
+      <view class="live-guide-topbar">
+        <view class="live-guide-topbar-row"><view class="live-guide-route-name">{{route.name}}</view><view class="live-guide-top-actions"><view bindtap="goBack" class="live-guide-top-action">返回</view><view bindtap="toggleImmersive" class="live-guide-top-action">路线概览</view></view></view>
+        <view class="live-guide-route-status">{{previewStop ? '第 ' + previewStop.index + ' 站 · ' + previewStop.title : routeDistanceTotal}}</view>
+      </view>
+      <view class="live-guide-filter-row">
+        <view
+          class="live-guide-filter {{activeMapFilter === item.id ? 'live-guide-filter-active' : ''}}"
+          wx:for="{{mapFilterOptions}}"
+          wx:key="id"
+          data-filter="{{item.id}}"
+          bindtap="applyMapFilter"
+        ><view class="live-guide-filter-icon">{{item.icon}}</view>{{item.label}}</view>
+      </view>
+      <view class="live-guide-map-tools">
+        <view wx:if="{{!nativeMap && allDisplayMapPoints.length}}" class="live-guide-tool" bindtap="toggleRoutePreview">{{previewStop ? '结束预览' : '预览全程'}}</view>
+        <view class="live-guide-tool {{offRouteView ? 'live-guide-tool-alert' : ''}}" bindtap="resetMapView">{{offRouteView ? '偏离路线 · 回到路线' : '回到路线'}}</view>
+        <view class="live-guide-tool live-guide-tool-green" wx:if="{{recommendedLocationEnabled}}" bindtap="advanceToNextStop">下一站</view>
+        <view class="live-guide-tool" wx:if="{{!nativeMap && !recommendedLocationEnabled && autoTriggerEnabled}}" bindtap="toggleSchematicLocation">{{schematicLocationEnabled ? '停止定位' : '开启定位'}}</view>
+      </view>
+      <view class="live-guide-robot-dock">
+        <image class="live-guide-robot" src="{{guideRobotImage}}" binderror="onRobotError"></image>
+        <view class="live-guide-robot-name">小景 · {{guideVoiceStatusTitle}}</view>
+        <view class="live-guide-robot-status">{{guideVoiceText}}</view>
+        <view class="live-guide-voice-btn {{guideVoiceEnabled ? 'live-guide-voice-btn-on' : ''}}" bindtap="toggleGuideVoice">{{guideVoiceEnabled ? '语音开启' : '开启语音'}}</view>
+      </view>
+      <view class="live-guide-target-card mt-card-slide" wx:if="{{externalMapPlace}}" bindtap="openExternalNavigation">
+        <view class="live-guide-target-kicker">当前目的地</view>
+        <view class="live-guide-target-title">{{externalMapPlace.name || externalMapPlace.title}}</view>
+        <view class="live-guide-target-desc">点击打开地图导航</view>
+      </view>
+      <view class="live-guide-target-card mt-card-slide" wx:elif="{{focusedMapPoint && !previewStop}}" bindtap="openFocusedSpot">
+        <view class="live-guide-target-kicker">{{focusedMapPoint.themeIcon}} {{focusedMapPoint.themeLabel}} · 路线第 {{focusedMapPoint.index}} 站</view>
+        <view class="live-guide-target-title">{{focusedMapPoint.title}}</view>
+        <view class="live-guide-target-desc">{{focusedMapPoint.index === 1 ? '路线从这里开始' : (focusedMapPoint.duration ? '建议停留 ' + focusedMapPoint.duration : '按顺序前往下一站')}}</view>
+      </view>
+    </view>
+
+    <view class="guide-progress-card" wx:if="{{!mapLayerNotice}}">
+      <view class="guide-progress-top"><view><view class="guide-progress-kicker">当前位置—当前点位—下一站</view><view class="guide-progress-current">{{currentGuideSpot ? currentGuideSpot.name : '路线起点'}} · {{currentGuideDistance}}</view></view><view class="guide-progress-count">{{routeProgressText}}</view></view>
+      <view class="guide-progress-track"><view class="guide-progress-fill mt-progress-animate" style="width: {{routeProgressPercent}}%;"></view></view>
+      <view class="guide-progress-next">{{nextGuideSpot ? '下一站：' + nextGuideSpot.name : '当前路线已到最后一站'}}</view>
+    </view>
+
+    <scroll-view class="live-guide-stops" scroll-x="true" show-scrollbar="false">
+      <view class="live-guide-stop-row">
+        <view class="live-guide-stop {{focusedMapPoint && focusedMapPoint.id === item.id ? 'live-guide-stop-active' : ''}}" wx:for="{{displayMapPoints}}" wx:key="id" data-id="{{item.id}}" bindtap="selectMapPoint">
+          <view class="live-guide-stop-index">{{item.index}}</view>
+          <view><view class="live-guide-stop-title">{{item.title}}</view><view class="live-guide-stop-meta">{{item.duration ? '建议停留 ' + item.duration : '沿途点位'}}</view></view>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="map-layer-notice" wx:if="{{mapLayerNotice}}">{{mapLayerNotice}}</view>
+    <view class="live-guide-location-line"><text class="live-guide-location-dot"></text>{{locationStatus}}</view>
+  </view>
+
+  <view wx:if="{{!immersiveMode}}">
+  <view class="route-hero">
+    <image class="route-hero-image" src="{{currentVillage.coverImage}}" mode="aspectFill"></image>
+    <view class="route-hero-mask"></view>
+    <view class="route-hero-body">
+      <view class="route-hero-kicker">{{route.fitFor}} · {{route.duration}}</view>
+      <view class="route-hero-title">{{route.name}}</view>
+      <view class="route-hero-desc">{{route.core}}</view>
+    </view>
+  </view>
+
+  <view class="plain-card route-weather-card" wx:if="{{weather || weatherUnavailable}}">
+    <view class="route-weather-head"><view class="route-weather-icon">{{weather ? weather.icon : '◌'}}</view><view><view class="card-title">天气与路线提醒</view><view class="hero-subtitle" wx:if="{{weather}}">{{weather.city}} · {{weather.weather}} · {{weather.temperature}}℃ · {{weather.windDirection}}风{{weather.windPower}}级</view><view class="hero-subtitle" wx:else>实时天气暂不可用</view></view></view>
+    <view class="card-desc">{{weather ? weather.advice : '请查看手机天气与景区当天公告，再决定是否携带雨具和防晒用品。'}}</view>
+  </view>
+
+  <view class="plain-card hero-card">
+      <view class="hero-top">
+      <view>
+        <view class="card-title">{{currentVillageName}}路线总览</view>
+        <view class="hero-subtitle">{{currentVillageName}} 的路线、点位和服务信息。</view>
+        <view class="route-mode-action" bindtap="toggleImmersive">打开导览示意</view>
+      </view>
+      <view class="hero-badge">路线详情</view>
+    </view>
+    <view class="meta-row">
+      <text class="meta-pill">{{route.fitFor}}</text>
+      <text class="meta-pill">{{route.duration}}</text>
+      <text class="meta-pill">{{currentVillageName}}</text>
+    </view>
+    <view class="card-desc">{{locationStatus}}</view>
+    <view class="tag-row">
+      <text class="tag-item" wx:for="{{visualTags}}" wx:key="*this">{{item}}</text>
+    </view>
+  </view>
+
+  <view class="plain-card" wx:if="{{activePackage}}">
+    <view class="hero-top">
+      <view>
+        <view class="card-title">当前推荐任务包</view>
+        <view class="hero-subtitle">{{activePackage.name}} · {{activePackage.fitFor}}</view>
+      </view>
+      <view class="hero-badge">跟路线同步</view>
+    </view>
+    <view class="card-desc">{{activePackage.value}}</view>
+    <view class="task-chip-row">
+      <view class="task-chip" wx:for="{{activePackage.tasks}}" wx:key="id">{{item.name || item.title || item.description || '路线任务'}}</view>
+    </view>
+  </view>
+
+  <view class="plain-card map-card" wx:if="{{!immersiveMode}}">
+    <view class="map-card-header">
+      <view>
+        <view class="card-title">导览地图</view>
+        <view class="card-desc">{{previewStop ? '第 ' + previewStop.index + ' 站 · ' + previewStop.title : routeDistanceTotal}}</view>
+      </view>
+      <view wx:if="{{!nativeMap && allDisplayMapPoints.length}}" class="map-locate" bindtap="toggleRoutePreview">{{previewStop ? '结束预览' : '预览全程'}}</view>
+      <view class="map-locate" bindtap="resetMapView">回到全景</view>
+    </view>
+    <scroll-view class="map-filter-scroll" scroll-x="true" show-scrollbar="false">
+      <view class="map-filter-row">
+        <view class="map-filter-chip {{activeMapFilter === item.id ? 'map-filter-chip-active' : ''}}" wx:for="{{mapFilterOptions}}" wx:key="id" data-filter="{{item.id}}" bindtap="applyMapFilter">{{item.label}}</view>
+      </view>
+    </scroll-view>
+    <view class="theme-map-legend"><view class="theme-legend-item" wx:for="{{mapLegend}}" wx:key="id"><image src="{{item.iconPath}}" mode="aspectFit"></image><text>{{item.label}}</text></view></view>
+    <view class="map-layer-notice" wx:if="{{mapLayerNotice}}">{{mapLayerNotice}}</view>
+    <view class="map-route-status-row"><view class="map-route-status"><text class="map-route-status-dot"></text>{{mapRouteStatus}}</view><view class="recommended-next-btn" wx:if="{{recommendedLocationEnabled}}" bindtap="advanceToNextStop">前往下一站</view></view>
+    <view class="recommended-location-notice" wx:if="{{recommendedLocationEnabled}}">当前导览位置：{{recommendedLocationSpotName}}。这是推荐导览位置，并非手机实时位置。</view>
+    <view class="map-xiaojing-strip" bindtap="openAssistant"><image src="{{guideRobotImage}}" mode="aspectFit" binderror="onRobotError"></image><view><view class="map-xiaojing-title">小景正在陪你导览</view><view class="map-xiaojing-desc">{{focusedMapPoint ? '当前聚焦：' + focusedMapPoint.title + '，点击地图标记可切换点位' : '点击地图标记，小景会同步讲解点位信息'}}</view></view><text>问小景 ›</text></view>
+    <map wx:if="{{nativeMap}}"
+      id="route-guide-map"
+      class="real-map"
+      latitude="{{mapLatitude}}"
+      longitude="{{mapLongitude}}"
+      scale="{{mapScale}}"
+      min-scale="14"
+      max-scale="16"
+      markers="{{mapMarkers}}"
+      polygons="{{mapPolygons}}"
+      polyline="{{mapPolylines}}"
+      show-location="{{!!livePosition}}"
+      show-scale="true"
+      show-compass="{{false}}"
+      enable-zoom="true"
+      enable-scroll="true"
+      enable-rotate="{{false}}"
+      enable-traffic="{{false}}"
+      enable-poi="{{false}}"
+      enable-building="{{false}}"
+      bindmarkertap="handleMarkerTap"
+      bindregionchange="handleMapRegionChange"
+    ></map>
+    <view wx:else class="real-map finclip-route-map"><route-atlas live="{{livePosition}}" id="route-atlas" compact="{{true}}" markers="{{mapMarkers}}" stops="{{allDisplayMapPoints}}" route="{{mapPolylines.length ? mapPolylines[0].points : []}}" focus="{{atlasFocus}}" bind:pan="stopRoutePreview" bind:markertap="handleMarkerTap" /></view>
+
+    <view class="external-map-card" wx:if="{{externalMapPlace}}"><view class="external-map-icon">{{externalMapPlace.themeLabel === '便民服务' ? '服' : '地'}}</view><view class="external-map-copy"><view class="external-map-title">{{externalMapPlace.name || externalMapPlace.title}}</view><view class="external-map-desc">已在灵山导览图中为你标出</view></view><view class="external-map-action" bindtap="openExternalNavigation">开始导航</view></view>
+
+    <view class="map-card-header map-card-header-second">
+      <view>
+        <view class="card-title">沿途站点</view>
+        <view class="card-desc">按游览顺序查看景点照片、停留建议和下一站安排。</view>
+      </view>
+    </view>
+    <scroll-view class="route-stop-scroll" scroll-x="true" show-scrollbar="false">
+      <view class="route-stop-row">
+        <view class="route-stop-card {{focusedMapPoint && focusedMapPoint.id === item.id ? 'route-stop-card-active' : ''}}" wx:for="{{displayMapPoints}}" wx:key="id" data-id="{{item.id}}" bindtap="selectMapPoint">
+          <image class="route-stop-image" src="{{item.coverImage}}" mode="aspectFill"></image>
+          <view class="route-stop-number">{{item.index}}</view>
+          <view class="route-stop-copy"><view class="route-stop-name">{{item.title}}</view><view class="route-stop-meta">{{item.duration || '建议短暂停留'}} · 第{{item.index}}站</view></view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="focus-panel" wx:if="{{focusedMapPoint}}">
+      <image class="focus-cover" src="{{focusedMapPoint.coverImage}}" mode="aspectFill"></image>
+      <view class="focus-title-row">
+        <view>
+          <view class="focus-title">{{focusedMapPoint.title}}</view>
+          <view class="focus-meta">{{focusedMapPoint.categoryLabel}} · {{focusedMapPoint.structured.routeRole || '路线点位'}}</view>
+        </view>
+        <view class="focus-action" bindtap="openFocusedSpot">进入点位</view>
+      </view>
+      <view class="focus-desc">{{focusedMapPoint.summary}}</view>
+      <view class="focus-info-grid">
+        <view class="focus-info">
+          <view class="focus-info-label">路线位置</view>
+          <view class="focus-info-value">第 {{focusedMapPoint.index}} 站</view>
+        </view>
+        <view class="focus-info">
+          <view class="focus-info-label">建议停留</view>
+          <view class="focus-info-value">{{focusedMapPoint.duration || '按现场节奏安排'}}</view>
+        </view>
+        <view class="focus-info">
+          <view class="focus-info-label">下一步</view>
+          <view class="focus-info-value">{{focusedMapPoint.nextAction || '按路线继续前往下一站'}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="plain-card">
+    <view class="card-title">路线节奏</view>
+    <scroll-view class="spot-scroll" scroll-x="true" show-scrollbar="false">
+      <view class="spot-card-row">
+        <view class="moment-card" wx:for="{{routeMoments}}" wx:key="title">
+          <view class="moment-index">{{index + 1}}</view>
+          <view class="step-title">{{item.title}}</view>
+          <view class="step-desc">{{item.desc}}</view>
+        </view>
+        <view class="moment-card" wx:for="{{routeSegments}}" wx:key="*this">
+          <view class="moment-index">{{routeMoments.length + index + 1}}</view>
+          <view class="step-title">{{item}}</view>
+          <view class="step-desc">{{index === 0 ? '开始导览' : '继续推进'}}</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="plain-card" wx:if="{{cultureCards.length || historyFigures.length}}">
+    <view class="card-title">文化看点</view>
+    <scroll-view class="spot-scroll" scroll-x="true" show-scrollbar="false">
+      <view class="spot-card-row">
+        <view class="culture-card culture-card-inline" wx:for="{{cultureCards}}" wx:key="title">
+          <view class="culture-title">{{item.title}}</view>
+          <view class="culture-desc">{{item.desc}}</view>
+        </view>
+        <view class="figure-card figure-card-inline" wx:for="{{historyFigures}}" wx:key="name">
+          <view class="figure-avatar">{{item.name.slice(0, 1)}}</view>
+          <view class="figure-main">
+            <view class="figure-name">{{item.name}}</view>
+            <view class="figure-role">{{item.role}}</view>
+            <view class="culture-desc">{{item.desc}}</view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="action-row">
+    <view class="action-button" bindtap="openFirstSpot">开始第一站</view>
+    <view class="action-button secondary" bindtap="openAssistant">呼叫小景</view>
+  </view>
+
+  <view class="plain-card">
+    <view class="card-title">路线点位入口</view>
+    <view class="step-row" wx:for="{{routeGuide}}" wx:key="id">
+      <view class="step-index">{{item.index}}</view>
+      <view class="step-main">
+        <view class="step-title">{{item.spotName}}</view>
+        <view class="step-desc">{{item.instruction}}</view>
+        <view class="guide-meta">{{item.type}}{{item.duration ? ' · ' + item.duration : ''}}</view>
+      </view>
+      <view class="spot-link" data-id="{{item.spotId}}" bindtap="openSpot">查看点位</view>
+    </view>
+  </view>
+
+  <view class="plain-card">
+    <view class="card-title">沿途点位卡</view>
+    <scroll-view class="spot-scroll" scroll-x="true" show-scrollbar="false">
+      <view class="spot-card-row">
+        <view class="spot-panel" wx:for="{{spots}}" wx:key="id" data-id="{{item.id}}" bindtap="openSpot">
+          <image class="spot-panel-image" src="{{item.coverImage}}" mode="aspectFill"></image>
+          <view class="spot-panel-body">
+            <view class="spot-name">{{item.name}}</view>
+            <view class="spot-meta">{{item.type}} · {{item.duration}}</view>
+            <view class="step-desc">{{item.storyValue}}</view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="plain-card" wx:if="{{galleryGroups.length}}">
+    <view class="card-title">路线实拍</view>
+    <view class="gallery-group" wx:for="{{galleryGroups}}" wx:key="id">
+      <view class="gallery-group-title">{{item.title}}</view>
+      <view class="gallery-group-desc">{{item.desc}}</view>
+      <scroll-view class="spot-scroll" scroll-x="true" show-scrollbar="false">
+        <view class="spot-card-row">
+          <image
+            class="route-gallery-image"
+            wx:for="{{item.images}}"
+            wx:key="*this"
+            src="{{item}}"
+            mode="aspectFill"
+            data-src="{{item}}"
+            bindtap="previewGallery"
+          ></image>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view class="action-row">
+    <view class="action-button secondary" bindtap="openTask">进入任务包</view>
+    <view class="action-button secondary" bindtap="refreshLocationVillage">重新匹配位置</view>
+  </view>
+  </view>
+</view>

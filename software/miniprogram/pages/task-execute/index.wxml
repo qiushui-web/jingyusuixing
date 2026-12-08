@@ -1,0 +1,22 @@
+<view class="container sub-page" wx:if="{{taskPackage}}">
+  <page-nav trail="首页 / 研学 / 任务执行" title="任务执行" desc="查看任务要求，完成后点击对应项目更新进度。"></page-nav>
+  <view class="page-head">
+    <view class="page-title">执行任务</view>
+    <view class="page-desc">{{taskPackage.name}}</view>
+  </view>
+
+  <view class="plain-card">
+    <view class="card-title">完成进度 · {{completedCount}} / {{taskStates.length}}</view>
+    <view class="execute-progress"><view class="execute-progress-bar" style="width: {{progressPercent}}%;"></view></view>
+    <view class="execute-row" wx:for="{{taskStates}}" wx:key="id" data-index="{{index}}" bindtap="markDone">
+      <view class="execute-dot {{item.done ? 'execute-dot-done' : ''}}"></view>
+      <view class="execute-copy"><view class="execute-name">{{item.name}}</view><view class="execute-desc">{{item.description || '到达对应点位后完成观察并点击确认'}}</view><view class="execute-meta">{{item.triggerSpot ? '关联点位任务' : '路线任务'}} · {{item.done ? '已完成' : '点击完成'}}</view></view>
+    </view>
+  </view>
+
+  <view class="plain-card">
+    <view class="card-title">使用说明</view>
+    <view class="card-desc">到达对应点位后完成观察，再点击任务更新进度；如误触可再次点击取消。</view>
+  </view>
+</view>
+<ai-float scene="guide" />

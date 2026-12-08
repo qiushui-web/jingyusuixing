@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "任务执行",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/index",
+    "ai-float": "/components/ai-float/index"
+  }
+}

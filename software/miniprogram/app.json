@@ -1,0 +1,94 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/story/index",
+    "pages/task-engine/index",
+    "pages/memory/index",
+    "pages/profile/index",
+    "pages/ai-assistant/index",
+    "pages/detail-board/index",
+    "pages/role-select/index",
+    "pages/route-detail/index",
+    "pages/route-list/index",
+    "pages/scenic-detail/index",
+    "pages/place-detail/index",
+    "pages/senior-guide/index",
+    "pages/service-hub/index",
+    "pages/task-detail/index",
+    "pages/task-execute/index",
+    "pages/village-list/index",
+    "pages/bookings/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f8fcff",
+    "navigationBarTitleText": "景域随行",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f3f8fc",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false,
+    "pageOrientation": "portrait"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于匹配灵山景区导览点，提供附近服务、路线导航与到点播报"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation",
+    "startLocationUpdate",
+    "onLocationChange"
+  ],
+  "tabBar": {
+    "custom": false,
+    "color": "#718899",
+    "selectedColor": "#1686d9",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/images/tabbar/home.png",
+        "selectedIconPath": "assets/images/tabbar/home-selected.png"
+      },
+      {
+        "pagePath": "pages/memory/index",
+        "text": "发现",
+        "iconPath": "assets/images/tabbar/discover.png",
+        "selectedIconPath": "assets/images/tabbar/discover-selected.png"
+      },
+      {
+        "pagePath": "pages/ai-assistant/index",
+        "text": "小景",
+        "iconPath": "assets/images/tabbar/assistant.png",
+        "selectedIconPath": "assets/images/tabbar/assistant-selected.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/images/tabbar/profile.png",
+        "selectedIconPath": "assets/images/tabbar/profile-selected.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "resolveAlias": {},
+  "subpackages": [
+    {
+      "root": "packages/admin",
+      "name": "admin",
+      "pages": [
+        "admin-dashboard/index",
+        "admin-insights/index",
+        "service-check/index",
+        "poi-manager/index",
+        "retrieval-compare/index",
+        "knowledge-documents/index",
+        "notice-review/index",
+        "model-center/index",
+        "settings/index",
+        "avatar-workbench/index"
+      ]
+    }
+  ]
+}

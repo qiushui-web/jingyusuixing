@@ -1,0 +1,98 @@
+<view class="container service-check-page">
+  <page-nav trail="首页 / 我的 / 服务状态" title="服务状态" desc="检查智能问答、语音讲解与音频播放状态。"></page-nav>
+
+  <view class="summary-card summary-card-{{summaryTone}}">
+    <view class="summary-kicker">景域随行服务检查</view>
+    <view class="summary-title">{{summaryTitle}}</view>
+    <view class="summary-desc">{{summaryDesc}}</view>
+  </view>
+
+  <view class="card config-card">
+    <view class="section-title">导览服务</view>
+    <view class="section-desc">统一检查问答、语音讲解和播放能力，服务波动时自动切换到可用方式。</view>
+    <view class="action-row">
+      <button class="btn-primary compact-btn" loading="{{running}}" bindtap="runAllChecks">一键重测</button>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">检测语句</view>
+    <input class="setting-input" value="{{testText}}" bindinput="onTestTextInput" maxlength="120" placeholder="请输入自检播报文本" />
+    <view class="provider-panel">
+      <view class="provider-title">语音方案：{{selectedTtsProviderLabel}}</view>
+      <view class="provider-grid">
+        <view
+          class="provider-chip {{selectedTtsProvider === item.id ? 'provider-chip-active' : ''}}"
+          wx:for="{{ttsProviderOptions}}"
+          wx:key="id"
+          data-provider="{{item.id}}"
+          bindtap="chooseTtsProvider"
+        >{{item.label}}</view>
+      </view>
+      <view class="provider-strict {{strictTtsProvider ? 'provider-strict-on' : ''}}" bindtap="toggleStrictProvider">
+        {{strictTtsProvider ? '仅检查当前语音方案' : '自动选择可用语音方案'}}
+      </view>
+      <view class="hint-copy" wx:if="{{healthText}}">健康检查：{{healthText}}</view>
+    </view>
+    <view class="action-row">
+      <button class="btn-secondary compact-btn" bindtap="replayAudio">重播检测音频</button>
+    </view>
+    <view class="play-tip">{{lastPlayMessage}}</view>
+  </view>
+
+  <view class="stage-list">
+    <view class="stage-card stage-card-{{item.status}}" wx:for="{{stages}}" wx:key="id">
+      <view class="stage-head">
+        <view class="stage-title">{{item.title}}</view>
+        <view class="stage-badge stage-badge-{{item.status}}">
+          {{
+            item.status === 'success' ? '通过'
+            : item.status === 'error' ? '失败'
+            : item.status === 'running' ? '检测中'
+            : '待检测'
+          }}
+        </view>
+      </view>
+      <view class="stage-detail">{{item.detail}}</view>
+    </view>
+  </view>
+
+  <view class="card conflict-section">
+    <view class="section-title">语音播放记录</view>
+    <view class="section-desc">查看讲解开始、暂停和静音情况，帮助排查重复播报。本次打开期间有效。</view>
+    <view class="conflict-stats" wx:if="{{!conflictLogEmpty}}">
+      <view class="conflict-stat-item">
+        <view class="conflict-stat-label">总事件</view>
+        <view class="conflict-stat-value">{{conflictStats.total}}</view>
+      </view>
+      <view class="conflict-stat-item">
+        <view class="conflict-stat-label">播放中断</view>
+        <view class="conflict-stat-value">{{conflictStats.conflictEvents}}</view>
+      </view>
+      <view class="conflict-stat-item">
+        <view class="conflict-stat-label">最常见类型</view>
+        <view class="conflict-stat-value">{{conflictStats.mostCommonTypeLabel}}</view>
+      </view>
+      <view class="conflict-stat-item">
+        <view class="conflict-stat-label">常被暂停</view>
+        <view class="conflict-stat-value">{{conflictStats.mostPreemptedOwnerLabel}}</view>
+      </view>
+    </view>
+    <view class="conflict-list" wx:if="{{!conflictLogEmpty}}">
+      <view class="conflict-entry" wx:for="{{conflictLog}}" wx:key="time">
+        <view class="conflict-entry-head">
+          <view class="conflict-event-tag" style="background: {{item.eventColor}}20; color: {{item.eventColor}}; border-color: {{item.eventColor}}40;">{{item.eventLabel}}</view>
+          <view class="conflict-entry-time">{{item.timeStr}}</view>
+        </view>
+        <view class="conflict-entry-desc">{{item.description}}</view>
+      </view>
+    </view>
+    <view class="empty-text" wx:if="{{conflictLogEmpty}}">暂无语音播放记录</view>
+    <view class="action-row" wx:if="{{!conflictLogEmpty}}">
+      <button class="btn-secondary compact-btn" bindtap="clearConflictLog">清空日志</button>
+      <button class="btn-secondary compact-btn" bindtap="refreshConflictLog">刷新</button>
+    </view>
+  </view>
+
+  <view class="card"><view class="hint-copy">{{serviceAdvice}}</view></view>
+</view>

@@ -1,0 +1,55 @@
+@import "../shared-subpage.wxss";
+
+.plain-card {
+  margin-top: 20rpx;
+}
+
+.record-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 260rpx;
+  margin-top: 12rpx;
+  padding: 20rpx;
+  border-radius: 18rpx;
+  background: #f7ead9;
+  color: #2f241f;
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.execute-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 20rpx 0;
+  border-top: 1rpx solid #efdfca;
+}
+
+.execute-row:first-of-type {
+  border-top: 0;
+}
+
+.execute-dot {
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 50%;
+  background: #f1e7d8;
+  border: 4rpx solid #d6b99c;
+}
+
+.execute-dot-done {
+  background: #1686d9;
+  border-color: #1686d9;
+}
+
+.execute-name {
+  flex: 1;
+  font-size: 27rpx;
+  font-weight: 800;
+  color: #2f241f;
+}
+.execute-copy { flex: 1; min-width: 0; }
+.execute-desc { margin-top: 7rpx; color: #6e7f8d; font-size: 22rpx; line-height: 1.55; }
+.execute-meta { margin-top: 7rpx; color: #1686d9; font-size: 20rpx; }
+.execute-progress { overflow: hidden; height: 14rpx; margin: 18rpx 0 10rpx; border-radius: 999rpx; background: #e4edf3; }
+.execute-progress-bar { height: 100%; border-radius: inherit; background: linear-gradient(90deg,#1686d9,#42b7d8); transition: width .25s ease; }

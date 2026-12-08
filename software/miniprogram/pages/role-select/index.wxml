@@ -1,0 +1,37 @@
+<view class="container sub-page" style="{{themeStyle}}">
+  <page-back />
+  <view class="page-head">
+    <view class="page-title">选择你的身份</view>
+    <view class="page-desc">{{villageName}} 已经选好了。接下来按身份直接匹配路线、任务包和导览讲解重点。</view>
+  </view>
+
+  <view class="role-list ak-auto-in">
+    <view
+      class="role-card ak-press role-card-{{item.id}}"
+      wx:for="{{roles}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="selectRole"
+      style="--role-primary: {{item.primary}}; --role-primary-bg: {{item.primaryBg}}; --role-primary-muted: {{item.primaryMuted}}; --role-primary-dark: {{item.primaryDark}}; --role-secondary: {{item.secondary}}; --role-secondary-light: {{item.secondaryLight}}; --role-gradient-hero: {{item.gradientHero}}; --role-gradient-btn: {{item.gradientBtn}};"
+    >
+      <view class="role-top">
+        <view class="role-name">{{item.name}}</view>
+        <view class="role-tag">{{item.tag}}</view>
+      </view>
+      <view class="role-desc">{{item.desc}}</view>
+      <view class="role-next">{{item.nextText}}</view>
+    </view>
+  </view>
+
+  <view class="start-modal-mask" wx:if="{{showStartModal}}" bindtap="closeStartModal"></view>
+  <view class="start-modal" wx:if="{{showStartModal}}" style="{{modalThemeStyle}}">
+    <view class="start-modal-kicker">身份绑定完成</view>
+    <view class="start-modal-title">{{villageName}} · {{pendingRoleName}}</view>
+    <view class="start-modal-desc">已为你匹配路线、讲解节奏和随行任务。可以直接开始，也可以返回首页再选路线。</view>
+    <view class="start-modal-actions">
+      <button class="start-secondary" bindtap="backToHome">返回首页</button>
+      <button class="start-primary" bindtap="startGuideNow">开始导览</button>
+    </view>
+  </view>
+</view>
+<ai-float scene="home" />

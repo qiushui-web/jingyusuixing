@@ -1,0 +1,306 @@
+<view class="container" wx:if="{{scenic}}">
+  <page-nav trail="首页 / 导览 / 点位详情" title="{{scenic.name}}" desc="图片、讲解、视频、任务与服务信息，一站全览。"></page-nav>
+
+  <view class="cover card">
+    <image class="cover-image" src="{{scenic.coverImage}}" mode="aspectFill"></image>
+    <view class="cover-mask"></view>
+    <view class="cover-body">
+      <view class="cover-top">
+        <view class="cover-type">{{scenic.type}}</view>
+        <view class="cover-village">{{scenic.villageName}}</view>
+      </view>
+      <view class="cover-title">{{scenic.name}}</view>
+      <view class="cover-meta">{{scenic.duration}} · {{scenic.structured.category}}</view>
+      <view class="cover-intro">{{scenic.intro}}</view>
+    </view>
+  </view>
+
+  <view class="place-primary-actions card">
+    <view class="place-action place-action-primary" bindtap="playGuideAudio"><view class="place-action-icon">{{isPlaying ? '■' : '▶'}}</view><view>{{isPlaying ? '暂停讲解' : '听讲解'}}</view></view>
+    <view class="place-action place-action-guide" bindtap="openGuideMap"><view class="place-action-icon">◉</view><view>主题导览</view></view>
+    <view class="place-action" bindtap="openNavigation"><view class="place-action-icon">⌖</view><view>外部导航</view></view>
+    <view class="place-action" bindtap="askXiaojing"><view class="place-action-icon">✦</view><view>问小景</view></view>
+  </view>
+
+  <scroll-view class="detail-anchor-scroll" scroll-x="true" show-scrollbar="false">
+    <view class="detail-anchor-row"><view data-target="overview" bindtap="scrollToSection">概览</view><view data-target="guide" bindtap="scrollToSection">看点</view><view data-target="practical" bindtap="scrollToSection">实用信息</view></view>
+  </scroll-view>
+
+  <view class="card detail-section lecture-quote" wx:if="{{scenic.lectureQuote}}">
+    <view class="quote-mark">"</view>
+    <view class="quote-text">{{scenic.lectureQuote}}</view>
+  </view>
+
+  <view class="audio-player" wx:if="{{scenic.audioScript}}">
+    <view class="audio-progress-bar">
+      <view class="audio-progress" style="width: {{audioProgress}}%"></view>
+    </view>
+    <view class="audio-info">
+      <view class="audio-title">{{isPlaying ? '正在讲解：' : '景点讲解：'}}{{scenic.name}}</view>
+      <view class="audio-duration">{{audioCurrentTime}} / {{audioTotalTime}}</view>
+    </view>
+  </view>
+
+  <view class="card detail-section" id="overview">
+    <view class="section-title">景点介绍</view>
+    <view class="info-grid">
+      <view class="info-item">
+        <view class="info-icon">🏷️</view>
+        <view class="info-content">
+          <view class="info-label">类别</view>
+          <view class="info-value">{{scenic.structured.category}}</view>
+        </view>
+      </view>
+      <view class="info-item">
+        <view class="info-icon">🎭</view>
+        <view class="info-content">
+          <view class="info-label">路线角色</view>
+          <view class="info-value">{{scenic.structured.routeRole}}</view>
+        </view>
+      </view>
+      <view class="info-item">
+        <view class="info-icon">⏱️</view>
+        <view class="info-content">
+          <view class="info-label">适合停留</view>
+          <view class="info-value">{{scenic.duration}}</view>
+        </view>
+      </view>
+      <view class="info-item">
+        <view class="info-icon">📍</view>
+        <view class="info-content">
+          <view class="info-label">地址</view>
+          <view class="info-value">{{scenic.address}}</view>
+        </view>
+      </view>
+      <view class="info-item">
+        <view class="info-icon">🧭</view>
+        <view class="info-content">
+          <view class="info-label">真实坐标</view>
+          <view class="info-value">{{coordinateLabel || scenic.coordinateLabel || '请以地图导航为准'}}</view>
+        </view>
+      </view>
+      <view class="info-item">
+        <view class="info-icon">⏰</view>
+        <view class="info-content">
+          <view class="info-label">适合时段</view>
+          <view class="info-value">{{scenic.bestVisitTime || '全天可看'}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card detail-section" wx:if="{{scenic.latitude && scenic.longitude}}">
+    <view class="section-title">
+      <text>🗺️ 点位位置</text>
+      <text class="section-hint">点击标记查看相邻点位</text>
+    </view>
+    <map wx:if="{{nativeMap}}"
+      class="spot-mini-map"
+      latitude="{{scenic.latitude}}"
+      longitude="{{scenic.longitude}}"
+      scale="16"
+      markers="{{nearbyMarkers}}"
+      include-points="{{nearbyIncludePoints}}"
+      show-location="{{false}}"
+      show-compass="{{false}}"
+      enable-traffic="{{false}}"
+      enable-poi="{{false}}"
+      enable-building="{{false}}"
+      enable-zoom="{{false}}"
+      enable-scroll="{{false}}"
+      bindmarkertap="handleNearbyMarkerTap"
+    ></map>
+    <guide-schematic wx:else class="spot-mini-map" markers="{{nearbyMarkers}}" bind:markertap="handleNearbyMarkerTap" />
+    <view class="nearby-chip-row" wx:if="{{nearbySpots.length}}">
+      <view class="nearby-chip" wx:for="{{nearbySpots}}" wx:key="id" data-id="{{item.id}}" bindtap="goRelated">
+        <text class="nearby-chip-name">{{item.name}}</text>
+        <text class="nearby-chip-distance">{{item.distanceText}}</text>
+      </view>
+    </view>
+    <view class="open-tips" wx:if="{{scenic.openTips}}">
+      <text class="open-tips-label">🕐 开放提示</text>
+      <text class="open-tips-text">{{scenic.openTips}}</text>
+    </view>
+  </view>
+
+
+  <view class="card detail-section" id="guide">
+    <view class="section-title">看点推荐</view>
+    <view class="highlights-list">
+      <view class="highlight-item" wx:for="{{scenic.highlights}}" wx:key="*this">
+        <view class="highlight-num">{{index + 1}}</view>
+        <view class="highlight-text">{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card detail-section">
+    <view class="section-title">观察要点</view>
+    <view class="watch-points">
+      <view class="watch-item" wx:for="{{scenic.watchPoints}}" wx:key="*this">
+        <view class="watch-dot"></view>
+        <view class="watch-text">{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card detail-section" id="practical" wx:if="{{scenic.practicalInfo.length}}">
+    <view class="section-title">实用信息</view>
+    <view class="practical-info-list">
+      <view class="practical-info-item" wx:for="{{scenic.practicalInfo}}" wx:key="label">
+        <view class="practical-info-label">{{item.label}}</view>
+        <view class="practical-info-value">{{item.value}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card detail-section" wx:if="{{scenic.historyFacts.length}}">
+    <view class="section-title">历史冷知识</view>
+    <view class="history-facts-list">
+      <view class="history-fact-item" wx:for="{{scenic.historyFacts}}" wx:key="*this">
+        <view class="fact-num">{{index + 1}}</view>
+        <view class="fact-text">{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card detail-section" wx:if="{{scenic.photoAnalysis.length}}">
+    <view class="section-title">看图要点</view>
+    <view class="photo-analysis-list">
+      <view class="photo-analysis-item" wx:for="{{scenic.photoAnalysis}}" wx:key="*this">
+        <view class="analysis-dot"></view>
+        <view class="analysis-text">{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card detail-section" wx:if="{{scenic.videoUrl}}">
+    <view class="section-title">
+      <text>📹 点位视频</text>
+      <text class="section-hint">15-30秒实景讲解</text>
+    </view>
+    <view class="video-card">
+      <video
+        class="spot-video"
+        src="{{scenic.videoUrl}}"
+        poster="{{scenic.videoPoster || scenic.coverImage}}"
+        controls
+        object-fit="cover"
+      ></video>
+    </view>
+  </view>
+
+  <view class="card detail-section" wx:elif="{{scenic.videoSlides.length}}">
+    <view class="section-title">
+      <text>📹 点位影像</text>
+      <text class="section-hint">自动播放实景图片</text>
+    </view>
+    <swiper class="spot-slideshow" autoplay circular interval="{{3000}}" duration="{{500}}">
+      <swiper-item wx:for="{{scenic.videoSlides}}" wx:key="image">
+        <view class="slide-frame">
+          <image class="slide-image" src="{{item.image}}" mode="aspectFill"></image>
+          <view class="slide-caption">{{item.caption}}</view>
+        </view>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <view class="card detail-section" wx:if="{{galleryGroups.length}}">
+    <view class="section-title">
+      <text>📷 点位相册</text>
+      <text class="section-hint">点击图片放大查看</text>
+    </view>
+    <view class="gallery-group" wx:for="{{galleryGroups}}" wx:key="id">
+      <view class="gallery-group-title">{{item.title}}</view>
+      <scroll-view class="gallery-scroll" scroll-x="true" show-scrollbar="false">
+        <view class="gallery-row">
+          <image
+            class="gallery-image"
+            wx:for="{{item.images}}"
+            wx:key="*this"
+            src="{{item}}"
+            mode="aspectFill"
+            data-src="{{item}}"
+            bindtap="previewGallery"
+          ></image>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view class="card detail-section">
+    <view class="section-title">服务指引</view>
+    <view class="service-list">
+      <view class="service-item" wx:for="{{scenic.serviceGuide}}" wx:key="*this">
+        <view class="service-icon">💡</view>
+        <view class="service-text">{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card detail-section">
+    <view class="section-title">下一步建议</view>
+    <view class="next-action-card">
+      <view class="next-icon">🚶</view>
+      <view class="next-content">
+        <view class="next-title">推荐行程</view>
+        <view class="next-desc">{{scenic.nextAction}}</view>
+      </view>
+      <button class="next-btn" bindtap="goNextSpot">前往下一站</button>
+    </view>
+    <view class="nearby-section" wx:if="{{scenic.structured.nearbySpots.length}}">
+      <view class="nearby-title">附近点位</view>
+      <view class="nearby-list">
+        <view class="nearby-item" wx:for="{{scenic.structured.nearbySpots}}" wx:key="*this">{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card detail-section" wx:if="{{scenic.qaCards.length}}">
+    <view class="section-title">常见问答</view>
+    <view class="qa-cards-list">
+      <view class="qa-card-item" wx:for="{{scenic.qaCards}}" wx:key="q">
+        <view class="qa-q">
+          <view class="qa-q-icon">Q</view>
+          <text class="qa-q-text">{{item.q}}</text>
+        </view>
+        <view class="qa-a">
+          <view class="qa-a-icon">A</view>
+          <text class="qa-a-text">{{item.a}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card detail-section">
+    <view class="section-title">适合追问的问题</view>
+    <view class="question-tags">
+      <view class="question-tag" wx:for="{{scenic.structured.askable}}" wx:key="*this" data-question="{{item}}" bindtap="askQuestion">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="card detail-section">
+    <view class="section-title">点位任务</view>
+    <view class="task-list">
+      <view class="task-item" wx:for="{{scenic.tasks}}" wx:key="*this">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="card detail-section" wx:if="{{relatedSpots.length}}">
+    <view class="section-title">同路线其他点位</view>
+    <view class="related-list">
+      <view class="related-card" wx:for="{{relatedSpots}}" wx:key="id" data-id="{{item.id}}" bindtap="goRelated">
+        <image class="related-image" src="{{item.coverImage}}" mode="aspectFill"></image>
+        <view class="related-mask"></view>
+        <view class="related-body">
+          <view class="related-name">{{item.name}}</view>
+          <view class="related-meta">{{item.type}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="back-top-btn {{showBackTop ? 'back-top-visible' : ''}}" bindtap="scrollToTop">
+    <text class="back-top-icon">^</text>
+  </view>
+</view>
+<ai-float scene="guide" />

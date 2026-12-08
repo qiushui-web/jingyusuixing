@@ -1,0 +1,41 @@
+<view class="settings-page">
+  <page-back />
+  <view class="settings-title">导览偏好</view>
+  <view class="settings-desc">调整小景的播报方式和游览提示。</view>
+
+  <view class="settings-group">
+    <view class="group-title">播报</view>
+    <view class="settings-card">
+      <view class="setting-row"><view><view class="setting-name">语音播报</view><view class="setting-hint">关闭后，小景不再自动朗读</view></view><switch checked="{{!globallyMuted}}" color="#1686d9" bindchange="toggleGlobalVoice" /></view>
+      <view class="setting-row"><view><view class="setting-name">路线到点讲解</view><view class="setting-hint">到达导览点时自动播放讲解</view></view><switch checked="{{guideAutoBroadcast}}" color="#1686d9" data-key="guideAutoBroadcast" bindchange="toggleSetting" /></view>
+      <view class="setting-row"><view><view class="setting-name">对话自动朗读</view><view class="setting-hint">小景回复后自动播放语音</view></view><switch checked="{{chatAutoSpeak}}" color="#1686d9" data-key="chatAutoSpeak" bindchange="toggleSetting" /></view>
+      <view class="setting-row"><view><view class="setting-name">进入页面时语音提示</view><view class="setting-hint">进入路线、景点和服务页面时简短播报</view></view><switch checked="{{sceneVoiceEnabled}}" color="#1686d9" data-key="sceneVoiceEnabled" bindchange="toggleSetting" /></view>
+    </view>
+  </view>
+
+  <view class="settings-group">
+    <view class="group-title">音色与语速</view>
+    <view class="settings-card">
+      <view class="setting-row"><view><view class="setting-name">智能匹配音色</view><view class="setting-hint">根据导览场景选择更合适的音色</view></view><switch checked="{{voiceAutoSwitch}}" color="#1686d9" data-key="voiceAutoSwitch" bindchange="toggleSetting" /></view>
+      <view class="setting-row"><view><view class="setting-name">固定音色</view><view class="setting-hint">{{voiceOptions[voiceIndex].label}}</view></view><picker class="voice-picker" range="{{voiceOptions}}" range-key="label" value="{{voiceIndex}}" bindchange="changeVoice"><view>选择 ›</view></picker></view>
+      <view class="setting-row setting-column"><view><view class="setting-name">语速</view><view class="setting-hint">当前：{{speedLabel}}</view></view><slider value="{{ttsSpeed * 10}}" min="5" max="15" activeColor="#1686d9" backgroundColor="#dceaf4" bindchange="changeSpeed" /></view>
+    </view>
+  </view>
+
+  <view class="settings-group">
+    <view class="group-title">小景形象</view>
+    <view class="settings-card">
+      <view class="setting-name">形象与讲解内容由景区统一维护</view>
+      <view class="setting-hint">你可以在这里调整语音偏好，个性化数字人配置由运营人员负责。</view>
+    </view>
+  </view>
+
+  <view class="settings-group settings-data-group">
+    <view class="group-title">本地记录</view>
+    <view class="settings-card">
+      <view class="setting-hint data-hint">清除本机保存的足迹、问答和偏好设置。</view>
+      <view class="link-row" bindtap="clearCache"><view><view class="setting-name">清除本地记录</view></view><view>›</view></view>
+    </view>
+  </view>
+
+</view>

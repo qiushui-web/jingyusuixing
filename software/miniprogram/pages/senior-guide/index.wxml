@@ -1,0 +1,95 @@
+<view class="container senior-page">
+  <page-back />
+  <view class="senior-hero">
+    <view class="hero-bg"></view>
+    <view class="hero-content">
+      <view class="hero-title">景域随行</view>
+      <view class="hero-subtitle">舒适慢游 · 长辈导览</view>
+      <view class="hero-greeting">您好，我是智能导游助手小景，将提供慢语速和清晰路线提示。</view>
+    </view>
+  </view>
+
+  <view class="main-menu">
+    <view class="menu-card big-card" bindtap="startGuide">
+      <view class="card-icon-wrap start-icon">
+        <text class="card-icon">🎧</text>
+      </view>
+      <view class="card-text">
+        <view class="card-title">开始导览</view>
+        <view class="card-desc">我慢慢讲，你慢慢听</view>
+      </view>
+      <view class="card-arrow">›</view>
+    </view>
+
+    <view class="menu-card" bindtap="goServices">
+      <view class="card-icon-wrap service-icon">
+        <text class="card-icon">🚻</text>
+      </view>
+      <view class="card-text">
+        <view class="card-title">找服务</view>
+        <view class="card-desc">停车、厕所、住宿</view>
+      </view>
+      <view class="card-arrow">›</view>
+    </view>
+
+    <view class="menu-card" bindtap="goMap">
+      <view class="card-icon-wrap map-icon">
+        <text class="card-icon">🗺️</text>
+      </view>
+      <view class="card-text">
+        <view class="card-title">看地图</view>
+        <view class="card-desc">路线和点位</view>
+      </view>
+      <view class="card-arrow">›</view>
+    </view>
+
+    <view class="menu-card" bindtap="goAssistant">
+      <view class="card-icon-wrap chat-icon">
+        <text class="card-icon">💬</text>
+      </view>
+      <view class="card-text">
+        <view class="card-title">问小景</view>
+        <view class="card-desc">有问题随时问</view>
+      </view>
+      <view class="card-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="service-tips">
+    <view class="tips-title">服务提示</view>
+    <view class="tips-grid">
+      <view class="tip-item">
+        <text class="tip-icon">🅿️</text>
+        <text class="tip-text">停车场在入口南侧</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-icon">🚻</text>
+        <text class="tip-text">卫生间在游客中心旁边</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-icon">🏨</text>
+        <text class="tip-text">住宿可以问游客中心</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-icon">💺</text>
+        <text class="tip-text">每个点位都有休息区</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="bar-btn" bindtap="goHome">
+      <text class="bar-icon">🏠</text>
+      <text class="bar-text">首页</text>
+    </view>
+    <view class="bar-btn active" bindtap="goSenior">
+      <text class="bar-icon">👴</text>
+      <text class="bar-text">长辈模式</text>
+    </view>
+    <view class="bar-btn" bindtap="goProfile">
+      <text class="bar-icon">👤</text>
+      <text class="bar-text">我的</text>
+    </view>
+  </view>
+</view>
+<ai-float scene="guide" />

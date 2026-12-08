@@ -1,0 +1,15 @@
+<view class="atlas {{compact ? 'atlas-compact' : ''}} {{home ? 'atlas-home' : ''}}" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchEnd">
+  <view class="atlas-frame">
+  <view class="atlas-world {{dragging ? 'atlas-dragging' : ''}}" style="{{plane}};transform:{{camera}}">
+    <view class="atlas-margin"><image class="atlas-landscape" src="/assets/images/map/lingshan-base.png" mode="scaleToFill" aria-hidden="true" /></view>
+    <view wx:for="{{routeSegments}}" wx:key="index" class="atlas-route-segment" style="left:{{item.left}}%;top:{{item.top}}%;width:{{item.width}}%;transform:translate(-50%,-50%) rotate({{item.angle}}deg)"></view>
+    <view wx:for="{{pins}}" wx:key="id" data-id="{{item.id}}" bindtap="tap" aria-role="button" aria-label="{{item.title}}" class="atlas-pin atlas-pin-{{item.art}} {{focus === item.key ? 'atlas-focus' : ''}} {{item.art ? 'atlas-landmark' : ''}} {{item.id === 999 ? 'atlas-live' : ''}}" style="left:{{item.x}}%;top:{{item.y}}%">
+      <view wx:if="{{item.id === 999}}" class="gps-dot"></view>
+      <image wx:else class="atlas-symbol" src="{{item.art ? '/assets/images/map/atlas-' + item.art + '.png' : item.icon}}" mode="aspectFit" />
+      <view wx:if="{{item.id === 999}}" class="atlas-position">我的位置</view>
+      <view wx:if="{{item.order || focus === item.key}}" class="atlas-label"><text wx:if="{{item.order}}" class="atlas-number {{item.order === 1 ? 'atlas-start' : ''}}">{{item.order === 1 && !home ? '1 起点' : item.order}}</text>{{item.title}}</view>
+    </view>
+  </view>
+  </view>
+  <text class="map-credit">© OpenStreetMap contributors</text>
+</view>

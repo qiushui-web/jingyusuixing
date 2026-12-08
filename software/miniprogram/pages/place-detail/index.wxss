@@ -1,0 +1,42 @@
+.place-detail-page { min-height: 100vh; padding: 24rpx; background: #f3f8fc; }
+.card { margin-bottom: 22rpx; border-radius: 24rpx; background: #fff; box-shadow: 0 10rpx 26rpx rgba(22,75,112,.08); }
+.place-hero { overflow: hidden; }
+.place-cover { width: 100%; height: 360rpx; background: #dfeef7; }
+.place-cover-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; color: #4f7089; background: linear-gradient(135deg,#e7f4fb,#d9eaf5); font-size: 30rpx; font-weight: 800; }.place-cover-empty text { margin-top: 12rpx; color: #7890a1; font-size: 21rpx; font-weight: 400; }
+.place-hero-body { padding: 24rpx; }
+.handoff-path{margin-bottom:14rpx;color:#617d90;font-size:20rpx;line-height:1.5}
+.place-badges { display: flex; gap: 12rpx; color: #1686d9; font-size: 21rpx; }
+.place-badges text { padding: 7rpx 12rpx; border-radius: 999rpx; background: #eaf5fc; }
+.place-title { margin-top: 16rpx; color: #17384f; font-size: 38rpx; font-weight: 900; }
+.place-score-row { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 12rpx; color: #718899; font-size: 22rpx; }
+.place-score { color: #d88418; font-weight: 800; }
+.place-summary { margin-top: 16rpx; color: #526b7c; font-size: 25rpx; line-height: 1.7; }
+.place-actions { display: grid; grid-template-columns: repeat(3,1fr); gap: 12rpx; padding: 16rpx; }
+.place-actions-four { grid-template-columns: repeat(4,1fr); }
+.place-action { display: flex; flex-direction: column; align-items: center; gap: 8rpx; padding: 20rpx 8rpx; border-radius: 18rpx; color: #276485; background: #edf7fd; font-size: 22rpx; font-weight: 800; }
+.place-action.primary { color: #fff; background: linear-gradient(135deg,#1267a5,#42a9ea); }
+.place-action.booking { color: #8a5d13; background: #fff4da; }
+.action-icon { font-size: 32rpx; }
+.similar-link { display: flex; align-items: center; justify-content: space-between; padding: 22rpx 26rpx; color: #1267a5; font-size: 24rpx; font-weight: 800; }
+.detail-section { padding: 26rpx; }
+.section-title { color: #17384f; font-size: 30rpx; font-weight: 900; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; }
+.info-row { display: flex; gap: 22rpx; padding: 20rpx 0; border-bottom: 1rpx solid #e8f0f5; font-size: 24rpx; line-height: 1.55; }
+.info-label { flex: 0 0 80rpx; color: #8193a2; }
+.info-value { flex: 1; color: #344f62; }
+.phone-value { color: #1686d9; font-weight: 800; }
+.notice-box { margin-top: 18rpx; padding: 18rpx; border-radius: 16rpx; color: #72572f; background: #fff4dd; font-size: 22rpx; line-height: 1.6; }
+.tag-group { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 18rpx; }
+.detail-tag { padding: 9rpx 15rpx; border-radius: 999rpx; color: #276485; background: #edf7fd; font-size: 22rpx; }
+.best-for { margin-top: 18rpx; color: #526b7c; font-size: 24rpx; line-height: 1.6; }.best-label { color: #17384f; font-weight: 800; }
+.place-map { width: 100%; height: 360rpx; margin-top: 18rpx; border-radius: 18rpx; overflow: hidden; }
+.system-map-link { color:#1686d9; font-size:21rpx; font-weight:800; }
+.review-summary { color: #d88418; font-size: 22rpx; }
+.review-editor { margin-top: 20rpx; padding: 20rpx; border-radius: 18rpx; background: #f8fbfd; }
+.review-stars { display: flex; gap: 12rpx; }.review-star { color: #d3dde4; font-size: 42rpx; }.review-star.active { color: #e49a25; }
+.review-input { box-sizing: border-box; width: 100%; height: 140rpx; margin-top: 14rpx; padding: 16rpx; border: 1rpx solid #dce9f2; border-radius: 15rpx; background: #fff; font-size: 24rpx; }
+.review-submit { margin-top: 16rpx; color: #fff; background: #1686d9; font-size: 24rpx; }
+.review-item { padding: 22rpx 0; border-bottom: 1rpx solid #e8f0f5; }.review-head { display: flex; justify-content: space-between; color: #29485e; font-weight: 800; }.review-rating { color: #d88418; }.review-date { margin-top: 6rpx; color: #9aabb6; font-size: 19rpx; }.review-text { margin-top: 10rpx; color: #526b7c; font-size: 24rpx; line-height: 1.65; }.review-empty { padding: 34rpx 0 10rpx; color: #8b9daa; text-align: center; font-size: 23rpx; }
+.review-closed-loop { display:flex; align-items:center; justify-content:space-between; gap:18rpx; margin-top:16rpx; padding:18rpx; border-radius:18rpx; color:#1267a5; background:#e8f4fb; }
+.review-loop-title { font-size:23rpx; font-weight:800; }
+.review-loop-desc { margin-top:4rpx; color:#6f8797; font-size:18rpx; }

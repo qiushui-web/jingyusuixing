@@ -1,0 +1,54 @@
+:host { display: block; width: 100%; height: 100%; }
+.schematic { position: relative; height: 100%; overflow: hidden; background-color: #edf6fb; background-image: radial-gradient(ellipse at 18% 24%, rgba(255,255,255,.96) 0 15%, transparent 45%), radial-gradient(ellipse at 84% 74%, rgba(204,229,243,.7) 0 18%, transparent 48%), linear-gradient(145deg, #edf6fb 0%, #e5f1f8 52%, #f4f9fc 100%); }
+.schematic::before, .schematic::after { position: absolute; content: ''; pointer-events: none; }
+.schematic::before { width: 78%; height: 34%; top: 17%; left: -19%; border: 2rpx solid rgba(128,180,207,.15); border-radius: 48% 52% 58% 42%; transform: rotate(-14deg); box-shadow: 0 0 0 26rpx rgba(255,255,255,.16), 0 0 0 52rpx rgba(128,180,207,.08); }
+.schematic::after { width: 68%; height: 29%; right: -21%; bottom: 8%; border: 2rpx solid rgba(128,180,207,.16); border-radius: 54% 46% 43% 57%; transform: rotate(18deg); box-shadow: 0 0 0 24rpx rgba(255,255,255,.18), 0 0 0 48rpx rgba(128,180,207,.07); }
+.schematic-caption { position: absolute; z-index: 1; top: var(--schematic-top, 70rpx); left: 20rpx; color: #365f79; background: rgba(255,255,255,.78); border-radius: 999rpx; padding: 7rpx 14rpx; font-size: 20rpx; }
+.schematic-plot { position: absolute; top: calc(var(--schematic-top, 70rpx) + 45rpx); right: 14rpx; bottom: var(--schematic-bottom, 106rpx); left: 14rpx; }
+.schematic-route-segment { position: absolute; z-index: 0; height: 4px; transform-origin: left center; border-radius: 999px; background: #147bc1; box-shadow: 0 0 0 2px rgba(255,255,255,.9); pointer-events: none; }
+.schematic-pin { position: absolute; z-index: 1; width: 68rpx; height: 68rpx; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
+.schematic-icon { width: 42rpx; height: 54rpx; }
+.schematic-route-order { position: absolute; top: -4rpx; right: 2rpx; min-width: 26rpx; height: 26rpx; padding: 0 3rpx; border: 2rpx solid #fff; border-radius: 50%; color: #fff; background: #147bc1; text-align: center; font-size: 17rpx; font-weight: 700; line-height: 26rpx; }
+.schematic-label { position: absolute; bottom: 53rpx; left: 50%; padding: 4rpx 7rpx; border-radius: 8rpx; background: rgba(255,255,255,.92); color: #26485b; font-size: 18rpx; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+
+.schematic-overview { background-color: #edf6fb; }
+.schematic-overview .schematic-plot { top: 166rpx; right: 22rpx; bottom: 180rpx; left: 22rpx; }
+.schematic-overview .schematic-icon { width: 32rpx; height: 42rpx; filter: saturate(.55); }
+.schematic-overview .schematic-pin-landmark { z-index: 2; }
+.schematic-pin-landmark .schematic-icon { width: 46rpx; height: 56rpx; filter: none; }
+.schematic-landmark {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 5rpx 11rpx 5rpx 5rpx;
+  border: 1rpx solid rgba(207,227,239,.86);
+  border-radius: 999rpx;
+  background: rgba(255,255,255,.96);
+  color: var(--theme-section-title, #173f5d);
+  box-shadow: 0 4rpx 12rpx rgba(23,84,125,.12);
+  font-size: 22rpx;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.schematic-landmark image { width: 48rpx; height: 48rpx; flex-shrink: 0; border-radius: 9rpx; background: #e7f3fb; }
+.schematic-landmark-left, .schematic-landmark-lower-left { right: calc(50% + 24rpx); }
+.schematic-landmark-right, .schematic-landmark-lower-right { left: calc(50% + 24rpx); }
+.schematic-landmark-left { top: calc(50% + 14rpx); }
+.schematic-landmark-lower-left, .schematic-landmark-lower-right { top: calc(50% + 44rpx); }
+.schematic-overview .schematic-pin-current { z-index: 1; pointer-events: none; }
+.schematic-pin-current .schematic-icon { width: 42rpx; height: 51rpx; filter: none; }
+.schematic-position {
+  position: absolute;
+  top: calc(50% + 15rpx);
+  right: calc(50% + 18rpx);
+  padding: 4rpx 9rpx;
+  border-radius: 8rpx;
+  background: rgba(245,250,252,.96);
+  color: #17577b;
+  font-size: 19rpx;
+  font-weight: 700;
+  white-space: nowrap;
+}

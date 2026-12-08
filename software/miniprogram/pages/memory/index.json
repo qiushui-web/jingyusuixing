@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "发现",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/index",
+    "ai-float": "/components/ai-float/index",
+    "guide-schematic": "/components/guide-schematic/index"
+  }
+}

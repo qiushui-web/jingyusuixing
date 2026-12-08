@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "选择目的地",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/index",
+    "ai-float": "/components/ai-float/index"
+  }
+}

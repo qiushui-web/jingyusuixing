@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f8fb">
+  <title>下载景域随行 Android 版</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #17384f; background: #f4f8fb; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 28px 18px calc(28px + env(safe-area-inset-bottom)); }
+    main { width: min(100%, 520px); margin: 0 auto; }
+    header { padding: 16px 0 24px; }
+    .eyebrow { color: #52738a; font-size: 14px; }
+    h1 { margin: 8px 0 0; font-size: 30px; line-height: 1.2; }
+    .subtitle { margin: 8px 0 0; color: #52738a; font-size: 16px; }
+    .download-panel { padding: 22px; border: 1px solid #d7e6ef; border-radius: 14px; background: #fff; }
+    .download-panel h2 { margin: 0; font-size: 20px; }
+    .meta { margin: 8px 0 18px; color: #627b8d; font-size: 14px; }
+    .download { display: flex; min-height: 54px; align-items: center; justify-content: center; border-radius: 10px; color: #fff; background: #1267a5; font-size: 17px; font-weight: 700; text-decoration: none; }
+    .download:active { background: #0c507f; }
+    .fallback { display: block; margin-top: 12px; color: #1267a5; text-align: center; font-size: 14px; overflow-wrap: anywhere; }
+    .notice { margin-top: 18px; padding: 14px 16px; border-left: 3px solid #de9e36; background: #fff8e9; color: #684d20; font-size: 14px; line-height: 1.6; }
+    .steps { margin-top: 24px; }
+    .steps h2 { margin: 0 0 10px; font-size: 18px; }
+    ol { margin: 0; padding-left: 22px; color: #526b7c; font-size: 14px; line-height: 1.8; }
+    .ios { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">无锡灵山圣境 · 智慧导览</div>
+      <h1>景域随行</h1>
+      <p class="subtitle">Android 手机演示版</p>
+    </header>
+    <section class="download-panel" aria-labelledby="download-title">
+      <h2 id="download-title">下载安装包</h2>
+      <p class="meta">版本：2026-12-06 · 文件大小约 9.9 MB</p>
+      <a class="download" href="/finclip/android/latest.apk">下载 Android 安装包</a>
+      <a class="fallback" href="/finclip/android/latest.apk">若按钮未开始下载，点此直接下载</a>
+    </section>
+    <p class="notice wechat" hidden>当前处于微信内置浏览器。请点右上角菜单，选择“在浏览器打开”，再点击下载。</p>
+    <p class="notice ios">这是 Android 安装包，不能安装到 iPhone。iPhone 需要通过 iOS 对应的应用分发方式安装。</p>
+    <section class="steps">
+      <h2>安装步骤</h2>
+      <ol>
+        <li>下载完成后，在浏览器的下载列表或手机“下载”目录中打开 APK。</li>
+        <li>按 Android 系统提示允许当前浏览器或文件管理器安装应用，然后继续安装。</li>
+        <li>若系统提示版本冲突，先卸载旧版再安装。卸载会清除旧版本地数据。</li>
+      </ol>
+    </section>
+  </main>
+  <script>
+    const agent = navigator.userAgent || ''
+    if (/MicroMessenger/i.test(agent)) document.querySelector('.wechat').hidden = false
+    if (/iPhone|iPad|iPod/i.test(agent)) document.querySelector('.ios').style.display = 'block'
+  </script>
+</body>
+</html>

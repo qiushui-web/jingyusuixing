@@ -1,0 +1,16 @@
+<view class="schematic {{overview ? 'schematic-overview' : ''}}">
+  <view class="schematic-caption" wx:if="{{!overview}}">灵山导览 · 点位示意</view>
+  <view class="schematic-plot">
+    <view wx:for="{{routeSegments}}" wx:key="id" class="schematic-route-segment" style="{{item.style}}" aria-hidden="true"></view>
+    <view wx:for="{{pins}}" wx:key="id" class="schematic-pin {{item.landmark ? 'schematic-pin-landmark' : ''}} {{item.isCurrent ? 'schematic-pin-current' : ''}}" style="left: {{item.x}}%; top: {{item.y}}%;" data-id="{{item.id}}" bindtap="selectMarker" aria-label="{{item.label}}">
+      <image class="schematic-icon" src="{{item.iconPath}}" mode="aspectFit" />
+      <text wx:if="{{item.routeIndex}}" class="schematic-route-order" aria-hidden="true">{{item.routeIndex}}</text>
+      <view wx:if="{{item.landmark}}" class="schematic-landmark schematic-landmark-{{item.landmark.placement}}" aria-hidden="true">
+        <image src="{{item.landmark.image}}" mode="aspectFill" />
+        <text>{{item.label}}</text>
+      </view>
+      <text wx:elif="{{item.isCurrent}}" class="schematic-position" aria-hidden="true">游览起点</text>
+      <text wx:elif="{{item.showLabel}}" class="schematic-label">{{item.label}}</text>
+    </view>
+  </view>
+</view>

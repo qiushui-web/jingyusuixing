@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "便民服务",
+  "usingComponents": {
+    "page-nav": "/components/page-nav/index",
+    "ai-float": "/components/ai-float/index"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "navigationBarTitleText": "智能服务配置",
+  "enablePullDownRefresh": true,
+  "usingComponents": { "page-back": "/components/page-back/index" }
+}
